@@ -86,7 +86,8 @@ private theorem mem_blockProduct {F : Finset (Finset α)} {t : ℕ}
     {A : Finset (Σ _ : Fin t, α)} :
     A ∈ blockProduct F t ↔ ∃ a : Fin t → F, A = taggedUnion fun i => (a i).val := by
   unfold blockProduct
-  simp [eq_comm]
+  simp only [mem_map, mem_univ, true_and, eq_comm]
+  rfl
 
 omit [DecidableEq α] in
 theorem blockProduct_uniform {F : Finset (Finset α)} {k t : ℕ}
@@ -183,7 +184,7 @@ omit [DecidableEq α] in
 private theorem primeProduct_le {p : α → ℕ} {P : ℕ} (hP : ∀ a, p a ≤ P) (A : Finset α) :
     primeProduct p A ≤ P ^ A.card := by
   rw [primeProduct, ← Finset.prod_const]
-  exact Finset.prod_le_prod (fun _ _ => Nat.zero_le _) (fun a _ => hP a)
+  exact Finset.prod_le_prod (fun a _ => hP a)
 
 /-- The finite integer lower bound when the first `m*t` primes are at most `P` and
 the largest possible product of `k*t` chosen primes fits in `[1,N]`. Here `m` is
@@ -200,7 +201,8 @@ theorem exists_gcd_free_block_product [Fintype α] {F : Finset (Finset α)} {r k
   let p (x : X) := Nat.nth Nat.Prime (e x).val
   have hp (x : X) : Nat.Prime (p x) := Nat.prime_nth_prime _
   have hi : Function.Injective p :=
-    (Nat.nth_strictMono Nat.infinite_setOf_prime).injective.comp (Fin.val_injective.comp e.injective)
+    (Nat.nth_strictMono Nat.infinite_setOfPred_prime).injective.comp
+      (Fin.val_injective.comp e.injective)
   have hP (x : X) : p x ≤ P := by
     have hlt : (e x).val < P.primeCounting := (e x).isLt.trans_le (hc.trans_le hprimes)
     exact Nat.lt_succ_iff.mp (Nat.nth_lt_of_lt_count hlt)

@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "policy": {
+    "paper_citation_required": true,
+    "published_external_results_allowed": false,
+    "standard_reference_results_allowed": false,
+    "manuscript_original_results_allowed": true,
+    "unregistered_axioms_allowed": false,
+    "active_gate_requires_verified_source_receipt": true
+  },
+  "gates": [
+    {
+      "id": "RG-OPENAI-2026-SUNFLOWER-THEOREM-1-1",
+      "evidence_class": "paper-cited",
+      "bib_key": "OpenAI2026Sunflowers",
+      "source_citation": "OpenAI, An exponential bound for sunflowers, November 24, 2026, Theorem 1.1; Lean 4.34.1 theorem OAI.Combinatorics.Sunflower.erdosRadoSunflower in openai/math @ 3344da59991ed94f9ba711217b29c1d760badfa6",
+      "locator": "Theorem 1.1, page 1; Lean source FixedBase.lean#L41-L48",
+      "lean_module": "Erdos535ReferenceGate",
+      "statement_file": "Erdos535OpenAISunflowerStatement.lean",
+      "lean_declaration": "Erdos535ReferenceGate.openai_erdosRadoSunflower",
+      "statement_declaration": "Erdos535ReferenceGate.OpenAIFixedPetalSunflowerStatement",
+      "status": "active",
+      "source_url": "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/An-exponential-bound-for-sunflowers-November-24-2026/paper.pdf#page=1",
+      "lean_source_url": "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/Sunflower/FixedBase.lean#L41-L48",
+      "independent_replay_url": "https://github.com/pw/erdosproblemaday-verification/tree/main/20/openai-sunflower-replayed",
+      "statement_sha256": "f0cca95babe07e99d7df85a1dfcc5fe657d60fb40fbe2b2a3b3389d9674e7862",
+      "consumers": [
+        "Erdos535ReferenceGate.optimalRate_ne_top_refGated",
+        "Erdos535ReferenceGate.erdos535_limit_refGated",
+        "Erdos535ReferenceGate.erdos535_equation_eight_refGated",
+        "Erdos535ReferenceGate.sub_one_le_optimalBase_refGated",
+        "Erdos535ReferenceGate.tendsto_uniformRoots_optimalBase_refGated"
+      ],
+      "consumed_for": "finiteness of optimalRate r (equivalently b_r < infinity) for every fixed r >= 3"
+    }
+  ]
+}

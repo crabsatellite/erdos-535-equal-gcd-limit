@@ -111,15 +111,21 @@ Erdős 第 644 页还提到集合强迫阈值 $g(k,r)$ 的 $k$ 次方根的极�
 
 ## 6. 可复核的证明与机器证据
 
-**书面证明。** 独立审阅者逐段核对了第 1–5 节及摘要，对象为本文件前 12,963 个原始 UTF-8 字节，SHA-256 为 `fd2c8f718a2979836249d0a58de01cf26f5f34453164890d3c1d02381ac76df9`。核对包含两端量词、估值重数、取整、Abbott 下界及其 1965 年三瓣陈述。上文的有限实数结论使用公开的固定瓣数定理。
+**书面证明。** 独立审阅者逐段核对了第 1–5 节及摘要，对象为历史冻结文本前 12,963 个原始 UTF-8 字节，SHA-256 为 `fd2c8f718a2979836249d0a58de01cf26f5f34453164890d3c1d02381ac76df9`（其中第 1–3 节及摘要的复核见 [erdos535-review.md](erdos535-review.md)）。第 1–5 节在本仓库保持原样未改。
 
-| Lean 源码 | 与书面论证的对应 |
-| --- | --- |
-| [Erdos535ValuationLayers.lean](Erdos535ValuationLayers.lean) | `finite_upper_bound` 证明第 2 节的分层不等式。`card_le_uniformMax` 和 `uniformMax_attained_finite` 将任意有限族与固定可数底集上的极值相连。`eventually_upper_bound_at_optimalBase` 以实际的整数分界及取整估计证明上极限。 |
-| [Erdos535BlockProduct.lean](Erdos535BlockProduct.lean) | `exists_gcd_free_block_product` 将每个等大集合族的直积用素数编码。`eventually_gcd_free_block_product` 用 Mathlib 的切比雪夫下界验证装入 $[N]$ 的条件。`eventually_normalized_log_card_gt` 给出第 3 节逐均匀度的归一化下界。 |
-| [Erdos535Limit.lean](Erdos535Limit.lean) | `extremalGcd` 取 $[1,N]$ 的合乎条件子集的实际最大大小。`tendsto_normalizedGcd_optimalRate` 和 `tendsto_normalizedThreshold_optimalRate` 对 $F_r$ 和 $F_r+1$ 证明扩展实数极限，仅需 $r\ge2$。`optimalRate` 是实际无花均匀族的 $\log|\mathcal A|/k$ 的上确界。有限时 `optimalBase_eq_exp_optimalRate` 识别为第 1 节的最优根底数。两个名字以 `log_optimalBase` 结尾的实数极限定理均显式消费有限性，`optimalRate_ne_top_of_fixedPetalBound` 给出从固定瓣数界到这项有限性的证明。 |
-| [Erdos535OpenAI.lean](Erdos535OpenAI.lean) | 直接导入 `OAI.Combinatorics.Sunflower.FixedBase`，用已证明的 `erdosRadoSunflower` 实例化固定瓣数界。文件写出了 `erdos535_limit` 和对应 1964 年原阈值的 `erdos535_equation_eight`，其唯一参数限制均为 $r\ge3$。两项完整实数声明尚待在同一套上游环境中复核。 |
+按 **Reference-Gated** 规范，形式化产物严格划分为“纯内核证明（Kernel-Only）”和“单一源锁定外部参考门（Reference-Gated）”两层，均固定构建于 Lean `v4.34.1` 与 Mathlib `d13f23b723b8a846827a245b89c10fc7d3f11612`（与上游 `openai/math` 提交 `3344da59991ed94f9ba711217b29c1d760badfa6` 完全同版本，保证 `.olean` 二进制兼容）：
 
-前三个模块已在现有 Lean `4.30.0-rc2`、Mathlib 提交 `3b37d43cfeece59f6ce57bd60b5c7639991ea00c` 上逐文件检查，主模块的七项公理输出仅列出 `propext`、`Classical.choice`、`Quot.sound`。本地签名策略绑定 Git HEAD、这三份源码、验证程序以及主模块的七条具名声明。验证程序从源码产生本题模块并调用 `leanchecker --fresh` 重放。核定当前 HEAD 的签名状态时，使用 Paper Infrastructure 的 `verification-receipt-verify` 对该策略执行只验证操作。有收据时应检查其端点清单，其中的实数端点带有在声明中可见的有限性条件。[签名策略](erdos535-kernel-policy.json) · [实际检查程序](erdos535-kernel-check.py)
+| Lean 源码 | 信任分类 | 与书面论证的对应及主要端点 |
+| --- | --- | --- |
+| [Erdos535ValuationLayers.lean](Erdos535ValuationLayers.lean) | `kernel_derived`（纯标准公理） | `finite_upper_bound` 证明第 2 节分层不等式；`card_le_uniformMax` 和 `uniformMax_attained_finite` 连接任意有限族与固定可数底集极值；`eventually_upper_bound_at_optimalBase` 给出第 2 节上极限。 |
+| [Erdos535BlockProduct.lean](Erdos535BlockProduct.lean) | `kernel_derived`（纯标准公理） | `exists_gcd_free_block_product` 用素数块编码任意等大族的直积；`eventually_gcd_free_block_product` 用 Mathlib 切比雪夫下界验证装入 $[N]$；`eventually_normalized_log_card_gt` 给出第 3 节逐均匀度下界。 |
+| [Erdos535Limit.lean](Erdos535Limit.lean) | `kernel_derived`（纯标准公理） | `extremalGcd_attained`、`tendsto_normalizedGcd_optimalRate`、`tendsto_normalizedThreshold_optimalRate`（无条件 `EReal` 极限，$r\ge2$）；`optimalBase_eq_exp_optimalRate`、`optimalRate_ne_top_of_fixedPetalBound`、`tendsto_normalizedGcd_log_optimalBase`、`tendsto_normalizedThreshold_log_optimalBase`（条件实数极限）。 |
+| [Erdos535Constants.lean](Erdos535Constants.lean) | `kernel_derived`（纯标准公理） | 第 1、4 节组合常数性质：`uniformMax_one`（$M_r(1)=r-1$）、`sub_one_le_optimalBase`（$r-1\le b_r$）、`card_le_uniformMax_of_card_le`（私有哑元补齐）、`uniformMax_supermultiplicative`（Abbott 超乘性）、`tendsto_uniformRoots_optimalBase`（Fekete 根极限 $M_r(k)^{1/k}\to b_r$）。 |
+| [Erdos535OpenAISunflowerStatement.lean](Erdos535OpenAISunflowerStatement.lean) | `author_definition` / `Prop`（零公理） | 逐字匹配上游 `OAI.Combinatorics.Sunflower.erdosRadoSunflower`（`FixedBase.lean#L41-L48`）的纯命题声明 `OpenAIFixedPetalSunflowerStatement`。 |
+| [Erdos535ReferenceGate.lean](Erdos535ReferenceGate.lean) | `external_result`（单一源锁定参考门） | 仅引入一条经审计的外部公理 `openai_erdosRadoSunflower`（门禁 `RG-OPENAI-2026-SUNFLOWER-THEOREM-1-1`），与上述内核模块和元素级交集桥接合成无条件实数端点 `optimalRate_ne_top_refGated`、`erdos535_limit_refGated`、`erdos535_equation_eight_refGated`、`sub_one_le_optimalBase_refGated` 和 `tendsto_uniformRoots_optimalBase_refGated`（唯一前提为 $r\ge3$）。 |
+| [Erdos535OpenAI.lean](Erdos535OpenAI.lean) | 上游直连目标（非门禁） | 直接导入 `OAI.Combinatorics.Sunflower.FixedBase` 实例化的 `erdos535_limit` 与 `erdos535_equation_eight`，供已从源码编译全部 7,314 个上游模块的 Lean `4.34.1` 环境执行非门禁端到端重放。 |
 
-上游的固定提交使用 Lean `4.34.1` 和 Mathlib `d13f23b723b8a846827a245b89c10fc7d3f11612`。公开的 11 月 29 日记录对上游 `FixedBase` 做过独立的全环境重放，并核对了 Hughes 的数量级定理。本机可复用的环境中未找到该版本的 `FixedBase.olean`。两个版本的编译对象不能直接混用，本地三模块收据与上游重放记录也不能拼成第四个模块的签名收据。机器验证剩下的具体步骤是在同一个上游锁定环境中编译本题四份源码，审计并重放两个完整实数端点。[上游原定理源码](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/Sunflower/FixedBase.lean#L41-L48) · [第三方全环境重放记录](https://github.com/pw/erdosproblemaday-verification/tree/main/20/openai-sunflower-replayed)
+**机器审计与参考门证据。**
+- 纯内核切片的 12 条具名端点（`Erdos535Limit` 7 条 + `Erdos535Constants` 5 条）公理依赖严格限定为 `propext`、`Classical.choice`、`Quot.sound`，经 `--trust=0` 编译与 `leanchecker --fresh` 重放。[纯内核策略](erdos535-kernel-policy.json)
+- Reference-Gated 切片的 5 条具名端点（`Erdos535ReferenceGate`）公理依赖严格限定为上述三条标准公理加上 `Erdos535ReferenceGate.openai_erdosRadoSunflower`，并在运行期校验命题文件 SHA-256、门禁清单与 `leanchecker --fresh Erdos535ReferenceGate`。[参考门策略](erdos535-refgated-policy.json) · [门禁清单](erdos535-reference-gates.json) · [门禁证据](erdos535-reference-gate-evidence.json) · [检验脚本](erdos535-kernel-check.py)
+- 外部定理的原始文献与上游形式化已在 [门禁证据](erdos535-reference-gate-evidence.json) 中通过 SHA-256 锁定至 OpenAI 2026 年 11 月 24 日预印本定理 1.1、`openai/math` 提交 `3344da59991ed94f9ba711217b29c1d760badfa6`（`FixedBase.lean#L41-L48`）以及第三方对全部 7,315 个模块的 `leanchecker --fresh` 独立全环境重放记录。[上游原定理源码](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/Sunflower/FixedBase.lean#L41-L48) · [第三方全环境重放记录](https://github.com/pw/erdosproblemaday-verification/tree/main/20/openai-sunflower-replayed)

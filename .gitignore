@@ -5,5 +5,7 @@
 *.ilean
 *.trace
 __pycache__/
-/erdos535-kernel-receipt.json
-/erdos535-kernel-receipt.json.lock
+/erdos535-kernel-receipt.json*
+/erdos535-refgated-receipt.json*
+/erdos535-lean-cache-*.zip
+/release-manifest-*.json

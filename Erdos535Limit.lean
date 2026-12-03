@@ -54,7 +54,7 @@ theorem extremalGcd_pos {r N : ℕ} (hr : 2 ≤ r) (hN : 1 ≤ N) : 0 < extremal
     have hs := card_le_card hG
     simp [hrG] at hs
     omega
-  simpa using hcard
+  simpa using Nat.lt_of_lt_of_le Nat.zero_lt_one (by simpa using hcard)
 
 /-- The extended logarithm of the optimal exponential base for distinct uniform families.
 Taking the supremum over witness families is equivalent to taking it over the rank maxima. -/
@@ -96,7 +96,7 @@ private theorem uniform_card_le_exp {r j : ℕ} {F : Finset (Finset (Σ _ : ℕ,
 
 private theorem uniformMax_finite_of_rate_le {r j : ℕ} {b : ℝ} (hb : optimalRate r ≤ (b : EReal)) :
     uniformMax r j < ⊤ := by
-  apply lt_of_le_of_lt _ (ENat.coe_lt_top ⌈exp b ^ j⌉₊)
+  apply lt_of_le_of_lt _ (ENat.natCast_lt_top ⌈exp b ^ j⌉₊)
   apply sSup_le
   rintro m ⟨F, hF, hf, rfl⟩
   have hc := (uniform_card_le_exp hF hf hb).trans (Nat.le_ceil _)
@@ -235,7 +235,7 @@ theorem optimalBase_eq_exp_optimalRate {r : ℕ} (hr : 2 ≤ r) (ht : optimalRat
     have hMpos : 0 < M := zero_lt_one.trans_le (hMone j)
     have hm : (F.card : ℝ) ≤ M := by
       have hh := ENat.toNat_le_toNat (card_le_uniformMax hF hf) (hfinite j).ne
-      rw [ENat.toNat_coe] at hh
+      rw [ENat.toNat_natCast] at hh
       change (F.card : ℝ) ≤ ((uniformMax r j).toNat : ℝ)
       exact_mod_cast hh
     have hrank : M ^ ((j : ℝ)⁻¹) ≤ optimalBase r :=

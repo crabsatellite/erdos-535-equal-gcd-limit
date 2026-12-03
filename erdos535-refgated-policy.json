@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "receipt_id": "erdos535-reference-gated-limit",
+  "trust_mode": "deterministic-command",
+  "attestation_class": "current-only",
+  "receipt_path": "erdos535-refgated-receipt.json",
+  "input_globs": [
+    "Erdos535BlockProduct.lean",
+    "Erdos535ValuationLayers.lean",
+    "Erdos535Limit.lean",
+    "Erdos535Constants.lean",
+    "Erdos535OpenAISunflowerStatement.lean",
+    "Erdos535ReferenceGate.lean",
+    "erdos535-reference-gates.json",
+    "erdos535-reference-gate-evidence.json",
+    "lean-toolchain",
+    "lakefile.toml",
+    "lake-manifest.json",
+    "erdos535-kernel-check.py"
+  ],
+  "bind_git_head": true,
+  "command": {
+    "argv": ["python", "-B", "erdos535-kernel-check.py", "--mode", "reference-gated"],
+    "cwd": ".",
+    "required_output_tokens": [
+      "reference_gate_verified=RG-OPENAI-2026-SUNFLOWER-THEOREM-1-1",
+      "audited=Erdos535ReferenceGate.optimalRate_ne_top_refGated",
+      "audited=Erdos535ReferenceGate.erdos535_limit_refGated",
+      "audited=Erdos535ReferenceGate.erdos535_equation_eight_refGated",
+      "audited=Erdos535ReferenceGate.sub_one_le_optimalBase_refGated",
+      "audited=Erdos535ReferenceGate.tendsto_uniformRoots_optimalBase_refGated",
+      "erdos535_refgated_fresh_replay=passed"
+    ],
+    "forbidden_output_tokens": ["sorryAx", "uses 'sorry'", "leanchecker found a problem", "error:"]
+  }
+}

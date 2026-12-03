@@ -1,9 +1,12 @@
 import Erdos535Limit
 import OAI.Combinatorics.Sunflower.FixedBase
 
-/-! The finite-real formulation of Erdős (1964), equation (8).
+/-! The direct non-gated finite-real formulation of Erdős (1964), equation (8).
 The upstream dependency is openai/math at 3344da59991ed94f9ba711217b29c1d760badfa6.
-This module requires a common Lean environment for the upstream and local sources. -/
+This module requires a common Lean 4.34.1 / Mathlib d13f23b7 environment where
+`OAI.Combinatorics.Sunflower.FixedBase` is compiled; `Erdos535ReferenceGate.lean`
+provides the source-locked Reference-Gated endpoint using the exact same statement
+and intersection bridge. -/
 
 open Filter
 open scoped Topology

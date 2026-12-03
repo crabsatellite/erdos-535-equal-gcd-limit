@@ -8,6 +8,11 @@
     "Erdos535BlockProduct.lean",
     "Erdos535ValuationLayers.lean",
     "Erdos535Limit.lean",
+    "Erdos535Constants.lean",
+    "Erdos535OpenAISunflowerStatement.lean",
+    "lean-toolchain",
+    "lakefile.toml",
+    "lake-manifest.json",
     "erdos535-kernel-check.py"
   ],
   "bind_git_head": true,
@@ -20,12 +25,17 @@
       "Erdos535Limit.optimalRate_ne_top_of_fixedPetalBound",
       "Erdos535Limit.tendsto_normalizedGcd_log_optimalBase",
       "Erdos535Limit.tendsto_normalizedThreshold_optimalRate",
-      "Erdos535Limit.tendsto_normalizedThreshold_log_optimalBase"
+      "Erdos535Limit.tendsto_normalizedThreshold_log_optimalBase",
+      "Erdos535Constants.uniformMax_one",
+      "Erdos535Constants.sub_one_le_optimalBase",
+      "Erdos535Constants.card_le_uniformMax_of_card_le",
+      "Erdos535Constants.uniformMax_supermultiplicative",
+      "Erdos535Constants.tendsto_uniformRoots_optimalBase"
     ],
     "allowed_axioms": ["propext", "Classical.choice", "Quot.sound"]
   },
   "command": {
-    "argv": ["python", "-B", "erdos535-kernel-check.py"],
+    "argv": ["python", "-B", "erdos535-kernel-check.py", "--mode", "kernel-only"],
     "cwd": ".",
     "required_output_tokens": [
       "audited=Erdos535Limit.extremalGcd_attained",
@@ -35,8 +45,13 @@
       "audited=Erdos535Limit.tendsto_normalizedGcd_log_optimalBase",
       "audited=Erdos535Limit.tendsto_normalizedThreshold_optimalRate",
       "audited=Erdos535Limit.tendsto_normalizedThreshold_log_optimalBase",
+      "audited=Erdos535Constants.uniformMax_one",
+      "audited=Erdos535Constants.sub_one_le_optimalBase",
+      "audited=Erdos535Constants.card_le_uniformMax_of_card_le",
+      "audited=Erdos535Constants.uniformMax_supermultiplicative",
+      "audited=Erdos535Constants.tendsto_uniformRoots_optimalBase",
       "erdos535_fresh_kernel_replay=passed"
     ],
-    "forbidden_output_tokens": ["uses 'sorry'", "leanchecker found a problem", "error:"]
+    "forbidden_output_tokens": ["sorryAx", "uses 'sorry'", "leanchecker found a problem", "error:"]
   }
 }

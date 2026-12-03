@@ -59,7 +59,7 @@ theorem pow_card_roughLayers_le (y : ℕ) {n : ℕ} (hn : n ≠ 0) :
   rw [card_roughLayers, ← prod_pow_eq_pow_sum, prod_filter]
   calc
     _ ≤ ∏ p ∈ n.primeFactors, p ^ n.factorization p := by
-      apply prod_le_prod'
+      apply prod_le_prod
       intro p hp
       split_ifs with hy
       · exact Nat.pow_le_pow_left (Nat.succ_le_of_lt hy) _
@@ -249,7 +249,7 @@ theorem card_le_uniformMax {α : Type*} [DecidableEq α] {r j : ℕ} {F : Finset
     change a ∈ U at ha
     change b ∈ U at hb
     unfold encode at h
-    rw [dif_pos ha, dif_pos hb] at h
+    rw [dite_eq_left ha, dite_eq_left hb] at h
     have hfin := Fin.ext (congrArg Sigma.fst h)
     exact congrArg Subtype.val ((Fintype.equivFin U).injective hfin)
   obtain ⟨H, hHsize, hHfree, hcard⟩ := relabel_uniform_family hsize hfree encode hinj
@@ -285,7 +285,7 @@ theorem exists_finite_uniform_family_card {α : Type*} [DecidableEq α] {r j : �
     change a ∈ U at ha
     change b ∈ U at hb
     unfold encode at h
-    rw [dif_pos ha, dif_pos hb] at h
+    rw [dite_eq_left ha, dite_eq_left hb] at h
     exact congrArg Subtype.val ((Fintype.equivFin U).injective (Fin.castSucc_injective m h))
   obtain ⟨H, hH, hHfree, hHcard⟩ := relabel_uniform_family hF hfree encode hinj
   exact ⟨m + 1, H, hH, hHfree, hHcard⟩
@@ -364,11 +364,11 @@ private theorem log_card_le_of_uniform_le_pow {A : Finset ℕ} {r N y B k : ℕ}
     Real.log A.card ≤ (y : ℝ) * Real.log (B + 1) + Real.log (k + 1) + k * Real.log b := by
   have hAR := finite_upper_bound hA hB hk hfree
   have hCast (j : ℕ) : (↑(uniformMax r j).toNat : ℕ∞) = uniformMax r j :=
-    ENat.coe_toNat_eq_self.mpr (hMfinite j).ne_top
+    ENat.natCast_toNat_eq_self.mpr (hMfinite j).ne_top
   have hSumCast : (∑ j ∈ range (k + 1), (↑(uniformMax r j).toNat : ℕ∞)) =
       ∑ j ∈ range (k + 1), uniformMax r j :=
     sum_congr rfl fun j _ => hCast j
-  rw [← hSumCast, ← Nat.cast_pow, ← Nat.cast_sum, ← Nat.cast_mul, ENat.coe_le_coe] at hAR
+  rw [← hSumCast, ← Nat.cast_pow, ← Nat.cast_sum, ← Nat.cast_mul, ENat.natCast_le_natCast] at hAR
   have hReal : (A.card : ℝ) ≤ (B + 1 : ℝ) ^ y * ∑ j ∈ range (k + 1),
       ((uniformMax r j).toNat : ℝ) := by exact_mod_cast hAR
   have hSum : ∑ j ∈ range (k + 1), ((uniformMax r j).toNat : ℝ) ≤ (k + 1 : ℝ) * b ^ k := by
@@ -507,7 +507,9 @@ theorem eventually_sharp_upper_bound {r : ℕ} {b ε : ℝ}
       by simpa [l, Function.comp_def] using hsum
     exact hsum'.congr (fun N => by ring)
   have h₃ : Tendsto (fun N => Real.log b / E N) atTop (𝓝 (Real.log b)) := by
-    simpa using (tendsto_const_nhds (x := Real.log b)).div hE one_ne_zero
+    have h := (tendsto_const_nhds (x := Real.log b)).div hE one_ne_zero
+    rw [div_one] at h
+    exact h
   have hTot : Tendsto (fun N => 1 / l N + Real.log D / (l N) ^ 2 +
       (l N + Real.log 2) * l N / L N + Real.log b / E N) atTop (𝓝 (Real.log b)) := by
     simpa using (h₁.add h₂).add h₃
@@ -533,7 +535,7 @@ noncomputable def optimalBase (r : ℕ) : ℝ := sSup (uniformRoots r)
 private theorem uniformMax_zero_le_one (r : ℕ) : uniformMax r 0 ≤ 1 := by
   apply sSup_le
   rintro _ ⟨F, hF, _, rfl⟩
-  rw [← Nat.cast_one, ENat.coe_le_coe, card_le_one]
+  rw [← Nat.cast_one, ENat.natCast_le_natCast, card_le_one]
   intro S hS T hT
   rw [card_eq_zero.mp (hF S hS), card_eq_zero.mp (hF T hT)]
 
@@ -551,7 +553,7 @@ private theorem one_le_optimalBase {r : ℕ} (hr : 2 ≤ r)
     have h := mem_singleton.mp hT
     simp [h, S]) hF
   have hM' : (1 : ℕ) ≤ (uniformMax r 1).toNat := by
-    rw [← ENat.coe_le_coe, ENat.coe_toNat_eq_self.mpr (hMfinite 1).ne_top]
+    rw [← ENat.natCast_le_natCast, ENat.natCast_toNat_eq_self.mpr (hMfinite 1).ne_top]
     simpa [hFone] using hM
   have hIn : ((uniformMax r 1).toNat : ℝ) ∈ uniformRoots r := by
     refine ⟨1, one_ne_zero, ?_⟩
@@ -565,7 +567,7 @@ private theorem uniformMax_le_optimalBase_pow {r : ℕ}
   by_cases hj : j = 0
   · subst j
     have hM : (uniformMax r 0).toNat ≤ 1 := by
-      rw [← ENat.coe_le_coe, ENat.coe_toNat_eq_self.mpr (hMfinite 0).ne_top, Nat.cast_one]
+      rw [← ENat.natCast_le_natCast, ENat.natCast_toNat_eq_self.mpr (hMfinite 0).ne_top, Nat.cast_one]
       exact uniformMax_zero_le_one r
     simpa using (by exact_mod_cast hM : ((uniformMax r 0).toNat : ℝ) ≤ 1)
   let x : ℝ := ((uniformMax r j).toNat : ℝ)

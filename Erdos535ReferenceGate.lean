@@ -81,10 +81,10 @@ theorem tendsto_uniformRoots_optimalBase_refGated {r : ℕ} (hr : 3 ≤ r) :
   Erdos535Constants.tendsto_uniformRoots_optimalBase (by omega)
     (optimalRate_ne_top_refGated hr)
 
-#print axioms optimalRate_ne_top_refGated
-#print axioms erdos535_limit_refGated
-#print axioms erdos535_equation_eight_refGated
-#print axioms sub_one_le_optimalBase_refGated
-#print axioms tendsto_uniformRoots_optimalBase_refGated
-
 end Erdos535ReferenceGate
+
+#print axioms Erdos535ReferenceGate.optimalRate_ne_top_refGated
+#print axioms Erdos535ReferenceGate.erdos535_limit_refGated
+#print axioms Erdos535ReferenceGate.erdos535_equation_eight_refGated
+#print axioms Erdos535ReferenceGate.sub_one_le_optimalBase_refGated
+#print axioms Erdos535ReferenceGate.tendsto_uniformRoots_optimalBase_refGated

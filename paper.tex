@@ -25,39 +25,46 @@
 \subjclass[2020]{Primary 11B75; Secondary 05D05}
 
 \begin{abstract}
-Fix an integer $r\ge 3$. How large can a subset $A\subseteq\{1,\ldots,N\}$ be
-if no $r$ distinct elements of $A$ all have the same pairwise greatest common
-divisor? Write $F_r(N)$ for the maximum size of such a subset, and write
-$f_r(N)=F_r(N)+1$ for the corresponding forcing threshold (meaning every
-subset of $\{1,\ldots,N\}$ of size $f_r(N)$ contains $r$ distinct elements
-with equal pairwise greatest common divisors). An $r$-sunflower is a
-collection of $r$ distinct sets whose pairwise intersections all equal a common
-core, leaving pairwise disjoint petals. Write $M_r(k)$ for the maximum
-cardinality of a finite family of distinct $k$-element subsets of
-$\N=\{1,2,3,\ldots\}$ (equivalently, of any ground set) containing no
+Fix an integer $r\ge 3$, and let $\log$ denote the natural logarithm. Write
+$F_r(N)$ for the maximum size of a subset $A\subseteq\{1,\ldots,N\}$ containing
+no $r$ distinct elements whose pairwise greatest common divisors are all equal,
+and write $f_r(N)=F_r(N)+1$ for the corresponding forcing threshold (meaning
+every subset of $\{1,\ldots,N\}$ of size $f_r(N)$ contains $r$ distinct elements
+with equal pairwise greatest common divisors). In the 1964 paper originating
+Erd\H{o}s Problem~535, Erd\H{o}s proposed both the order-of-magnitude upper
+bound $F_r(N)\le N^{C_r/\log\log N}$ for a constant $C_r>0$ depending only on
+$r$ (his equation~(7), settled in November 2026) and the stronger limit
+question (his equation~(8)) asking whether
+$\lim_{N\to\infty}(\log f_r(N)\,\log\log N)/\log N$ exists and what its value
+is. We resolve Erd\H{o}s's 1964 limit question affirmatively for every fixed
+$r\ge 3$. An $r$-sunflower is a collection of $r$ distinct sets whose pairwise
+intersections all equal a common core, leaving pairwise disjoint petals. Write
+$M_r(k)$ for the maximum cardinality of a finite family of distinct $k$-element
+subsets of $\N=\{1,2,3,\ldots\}$ (equivalently, of any ground set) containing no
 $r$-sunflower, and define the optimal sunflower base
-$b_r=\sup_{k\ge 1}M_r(k)^{1/k}$. OpenAI's exponential bound for $r$-sunflowers
-(November 2026) proves $b_r<\infty$. With natural logarithms throughout, we
-prove that
+$b_r=\sup_{k\ge 1}M_r(k)^{1/k}$. Singletons give $b_r\ge M_r(1)=r-1$, while
+OpenAI's exponential bound for $r$-sunflowers (November 2026) implies
+equation~(7) and proves $b_r<\infty$. We prove that
 \[
  \lim_{N\to\infty}\frac{\log F_r(N)\,\log\log N}{\log N}
  =\lim_{N\to\infty}\frac{\log f_r(N)\,\log\log N}{\log N}
  =\log b_r,
 \]
-settling the existence and exact value of the limit in equation~(8) of
-Erd\H{o}s (1964) in terms of $b_r$.
+reducing the numerical evaluation of the limit to the open combinatorial problem
+of determining $b_r$.
 
 Abbott (1966) proved the matching lower limit by encoding $k$-element
-sunflower-free families into disjoint blocks of primes. For the upper bound, we
+sunflower-free families into disjoint blocks of primes (after stating the
+conditional $r=3$ sharp upper limit in his 1965 thesis). For the upper bound, we
 partition $A$ according to the exponents of primes up to
 $y=\lfloor(\log N)/(\log\log N)^3\rfloor$ and encode the remaining large prime
 factors of each $n\in A$ as the finite set of pairs $(p,1),\ldots,(p,e_p)$ over
 all primes $p>y$, where $e_p$ is the exponent of $p$ dividing $n$. Because
-intersecting two initial segments tracks the minimum of the exponents, elements with the same
-small-prime exponents map injectively into a sunflower-free family, while
-the total number of small-prime classes contributes a subexponential factor
-(a negligible additive term on the $(\log N)/\log\log N$ logarithmic scale).
-Determining the numerical value of $b_r$ remains open.
+intersecting two initial segments tracks the minimum of the exponents, elements
+with the same small-prime exponents map injectively into a sunflower-free
+family, while the total number of small-prime classes contributes a
+subexponential factor (a negligible additive term on the $(\log N)/\log\log N$
+logarithmic scale).
 \end{abstract}
 
 \maketitle
@@ -97,15 +104,24 @@ increasing on $(0,\infty)$ and $f_r(N)=F_r(N)+1$, taking logarithms gives
  0<\log f_r(N)-\log F_r(N)\le \log 2.
 \end{equation}
 
-In 1964, Erd\H{o}s~\cite[pp.~644--646]{Erdos1964} introduced $f_r(N)$ (written
-$f(N,r)$ in his paper; he worked with subsets of $[N]$) and investigated its
-exponential growth rate in $(\log N)/\log\log N$. After establishing
-exponential bounds of the form $\exp(c_r(\log N)/\log\log N)$ in his
-equation~(7), Erd\H{o}s posed equation~(8): does
+In the 1964 paper~\cite[pp.~644--646]{Erdos1964} originating
+Erd\H{o}s Problem~535, Erd\H{o}s introduced $f_r(N)$ (written $f_t(n)$ with
+$t=r$ and $n=N$ in his paper) and investigated its growth on the scale
+$\exp((\log N)/\log\log N)$. He proved a lower bound of the form
+$f_r(N)>2^{c_r(\log N)/\log\log N}$ with $c_r>0$ in his equation~(4), and
+observed in his equation~(7) that an exponential bound for the combinatorial
+sunflower problem (defined in the next paragraph) would yield a matching upper
+bound $f_r(N)<\exp(C_r(\log N)/\log\log N)$ for a constant $C_r>0$ depending
+only on $r$. That order-of-magnitude upper bound is catalogued as
+Erd\H{o}s Problem~535 and was settled in November 2026 by
+Hughes~\cite{Hughes2026} and Kitamura~\cite{Kitamura2026} following OpenAI's
+exponential sunflower bound~\cite{OpenAI2026Sunflowers}. Immediately after
+equation~(7), Erd\H{o}s~\cite[p.~646]{Erdos1964} posed the stronger limit
+question in his equation~(8): for fixed $r\ge 3$, does
 \[
  \lim_{N\to\infty}\frac{\log f_r(N)\,\log\log N}{\log N}
 \]
-exist for fixed $r\ge 3$, and what is its value?
+exist, and what is its value?
 
 The answer is governed by a purely combinatorial extremal quantity. For an
 integer $r\ge 2$, a collection of $r$ distinct sets $S_1,\ldots,S_r$ forms an
@@ -865,7 +881,7 @@ OpenAI (24 November 2026) \cite{OpenAI2026Sunflowers} &
 Proves Theorem~\ref{thm:openai}, establishing $b_r<\infty$ for every fixed $r\ge 3$ and proving $b_r=\lim_{k\to\infty}M_r(k)^{1/k}$ via Abbott's supermultiplicativity. \\
 \addlinespace
 Hughes, Kitamura (November 2026) \cite{Hughes2026,Kitamura2026}; White (29 November 2026) \cite{White2026} &
-Hughes and Kitamura give Lean~4 proofs showing $\log F_r(N)=\Theta_r((\log N)/\log\log N)$ (bounded above and below up to $r$-dependent constant factors, using a coarser cutoff $y\approx\sqrt{\log N}$) without identifying the sharp constant $\log b_r$; White independently replays OpenAI's sunflower bound and Hughes's \#535 theorem in Lean~4. \\
+Hughes and Kitamura give Lean~4 proofs settling the order-of-magnitude bound $\log F_r(N)=\Theta_r((\log N)/\log\log N)$ of Erd\H{o}s Problem~535 (bounded above and below up to $r$-dependent constant factors, using a coarser cutoff $y\approx\sqrt{\log N}$); White independently replays OpenAI's sunflower bound and Hughes's theorem in Lean~4. \\
 \bottomrule
 \end{tabular}
 \end{table}

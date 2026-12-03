@@ -1,6 +1,6 @@
 # The Limiting Growth of Sets Avoiding Equal Pairwise Greatest Common Divisors
 
-Preprint and Lean 4 formalization by Alex Chengyu Li, addressing equation (8) of [Erdős (1964)](https://users.renyi.hu/~p_erdos/1964-10.pdf#page=3) ([Erdős Problem #535](https://www.erdosproblems.com/535)).
+Preprint and Lean 4 formalization by Alex Chengyu Li, resolving the limit question in equation (8) of [Erdős (1964)](https://users.renyi.hu/~p_erdos/1964-10.pdf#page=3) (the sharp asymptotic-constant question from the paper originating [Erdős Problem #535](https://www.erdosproblems.com/535)).
 
 For a fixed integer $r \ge 3$, let $F_r(N)$ be the maximum cardinality of a subset $A \subseteq \{1,\ldots,N\}$ containing no $r$ distinct integers whose pairwise greatest common divisors are all equal, and let $f_r(N) = F_r(N) + 1$ be Erdős's forcing threshold. Let $M_r(k)$ be the maximum cardinality of a family of distinct $k$-element subsets of $\mathbb{N}$ containing no $r$-sunflower (no $r$ distinct sets with a common pairwise intersection), and set $b_r = \sup_{k \ge 1} M_r(k)^{1/k}$. We prove that
 

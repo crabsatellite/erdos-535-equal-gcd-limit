@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "Please cite the paper using the reference below."
+title: "The Limiting Growth of Sets Avoiding Equal Pairwise Greatest Common Divisors"
+version: "1.0.0"
+url: https://github.com/crabsatellite/erdos-535-equal-gcd-limit
+authors:
+  - family-names: Li
+    given-names: Alex Chengyu
+preferred-citation:
+  type: article
+  title: "The Limiting Growth of Sets Avoiding Equal Pairwise Greatest Common Divisors"
+  authors:
+    - family-names: Li
+      given-names: Alex Chengyu
+  url: https://github.com/crabsatellite/erdos-535-equal-gcd-limit

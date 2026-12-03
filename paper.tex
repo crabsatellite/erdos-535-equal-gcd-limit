@@ -1,0 +1,990 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,hmargin=1in,vmargin=0.88in]{geometry}
+\usepackage{amssymb,mathtools,booktabs,array}
+\usepackage[hyphens]{url}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{3em}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+
+\begin{document}
+
+\title{The Limiting Growth of Sets Avoiding Equal Pairwise Greatest Common Divisors}
+\author{Alex Chengyu Li}
+\date{December 2026}
+\subjclass[2020]{Primary 11B75; Secondary 05D05}
+
+\begin{abstract}
+Fix an integer $r\ge 3$. How large can a subset $A\subseteq\{1,\ldots,N\}$ be
+if no $r$ distinct elements of $A$ all have the same pairwise greatest common
+divisor? Write $F_r(N)$ for the maximum size of such a subset, and write
+$f_r(N)=F_r(N)+1$ for the corresponding forcing threshold (meaning every
+subset of $\{1,\ldots,N\}$ of size $f_r(N)$ contains $r$ distinct elements
+with equal pairwise greatest common divisors). An $r$-sunflower is a
+collection of $r$ distinct sets whose pairwise intersections all equal a common
+core, leaving pairwise disjoint petals. Write $M_r(k)$ for the maximum
+cardinality of a finite family of distinct $k$-element subsets of
+$\N=\{1,2,3,\ldots\}$ (equivalently, of any ground set) containing no
+$r$-sunflower, and define the optimal sunflower base
+$b_r=\sup_{k\ge 1}M_r(k)^{1/k}$. OpenAI's exponential bound for $r$-sunflowers
+(November 2026) proves $b_r<\infty$. With natural logarithms throughout, we
+prove that
+\[
+ \lim_{N\to\infty}\frac{\log F_r(N)\,\log\log N}{\log N}
+ =\lim_{N\to\infty}\frac{\log f_r(N)\,\log\log N}{\log N}
+ =\log b_r,
+\]
+settling the existence and exact value of the limit in equation~(8) of
+Erd\H{o}s (1964) in terms of $b_r$.
+
+Abbott (1966) proved the matching lower limit by encoding $k$-element
+sunflower-free families into disjoint blocks of primes. For the upper bound, we
+partition $A$ according to the exponents of primes up to
+$y=\lfloor(\log N)/(\log\log N)^3\rfloor$ and encode the remaining large prime
+factors of each $n\in A$ as the finite set of pairs $(p,1),\ldots,(p,e_p)$ over
+all primes $p>y$, where $e_p$ is the exponent of $p$ dividing $n$. Because
+intersecting two initial segments tracks the minimum of the exponents, elements with the same
+small-prime exponents map injectively into a sunflower-free family, while
+the total number of small-prime classes contributes a subexponential factor
+(a negligible additive term on the $(\log N)/\log\log N$ logarithmic scale).
+Determining the numerical value of $b_r$ remains open.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Consider choosing positive integers up to $N$ while avoiding any triple whose
+three pairwise greatest common divisors are equal. The triple $\{6,10,15\}$
+is permitted because its pairwise greatest common divisors are $2,3,5$, which
+are distinct. By contrast, $\{6,10,14\}$ is forbidden because every pair has
+greatest common divisor $2$, and $\{2,3,5\}$ is also forbidden because every
+pair has greatest common divisor $1$. Notice that coprime triples are counted
+as having common greatest common divisor $1$, and elements of a subset need not
+be squarefree.
+
+Throughout, $\N=\{1,2,3,\ldots\}$ denotes the positive integers, $[N]$ denotes
+$\{1,\ldots,N\}$ for $N\in\N$, and $\log$ denotes the natural logarithm. Fix an
+integer $r\ge 2$. Distinct positive integers $a_1,\ldots,a_r$ have
+\emph{equal pairwise greatest common divisors} if there exists $d\in\N$ such
+that $\gcd(a_i,a_j)=d$ for all $1\le i<j\le r$ (with no coprimality restriction
+imposed between $a_i/d$ and $d$). A set $A\subseteq\N$ is
+\emph{$r$-gcd-free} if no $r$ distinct elements of $A$ have equal pairwise
+greatest common divisors. Write
+\[
+ F_r(N)=\max\{\lvert A\rvert : A\subseteq[N]\text{ is }r\text{-gcd-free}\},
+ \qquad f_r(N)=F_r(N)+1.
+\]
+Here $f_r(N)$ is the smallest integer $m$ such that every subset of $[N]$ of
+size $m$ contains $r$ distinct numbers with equal pairwise greatest common
+divisors (when $F_r(N)=N$, no subset of $[N]$ has size $N+1$, so $f_r(N)=N+1$
+holds vacuously). At $r=2$, any two distinct numbers form a single pair and
+share their greatest common divisor, so $F_2(N)=1$ and $f_2(N)=2$ for all
+$N\ge 1$. For every $r\ge 2$ and $N\ge 1$, the singleton $\{1\}$ is $r$-gcd-free,
+so $1\le F_r(N)<F_r(N)+1\le F_r(N)+F_r(N)=2F_r(N)$. Since $\log$ is strictly
+increasing on $(0,\infty)$ and $f_r(N)=F_r(N)+1$, taking logarithms gives
+\begin{equation}\label{eq:threshold-gap}
+ 0<\log f_r(N)-\log F_r(N)\le \log 2.
+\end{equation}
+
+In 1964, Erd\H{o}s~\cite[pp.~644--646]{Erdos1964} introduced $f_r(N)$ (written
+$f(N,r)$ in his paper; he worked with subsets of $[N]$) and investigated its
+exponential growth rate in $(\log N)/\log\log N$. After establishing
+exponential bounds of the form $\exp(c_r(\log N)/\log\log N)$ in his
+equation~(7), Erd\H{o}s posed equation~(8): does
+\[
+ \lim_{N\to\infty}\frac{\log f_r(N)\,\log\log N}{\log N}
+\]
+exist for fixed $r\ge 3$, and what is its value?
+
+The answer is governed by a purely combinatorial extremal quantity. For an
+integer $r\ge 2$, a collection of $r$ distinct sets $S_1,\ldots,S_r$ forms an
+\emph{$r$-sunflower} (or $\Delta$-system) with \emph{core} $K$ and pairwise
+disjoint \emph{petals} $S_1\setminus K,\ldots,S_r\setminus K$ if
+$S_i\cap S_j=K$ for all $1\le i<j\le r$. Empty cores are allowed: any $r$
+pairwise disjoint sets form an $r$-sunflower with $K=\varnothing$. For instance,
+$\{\{1,2\},\{1,3\},\{1,4\}\}$ is a $3$-sunflower with core $\{1\}$ and petals
+$\{2\},\{3\},\{4\}$, while $\{\{1\},\{2\},\{3\}\}$ is a $3$-sunflower with
+core $\varnothing$. For fixed $r$, an $r$-sunflower is also called a
+\emph{sunflower with $r$ petals}. A family of sets is \emph{$r$-sunflower-free}
+if it contains no $r$-sunflower, and a family is \emph{$k$-uniform} if every
+member has cardinality $k$.
+
+For $k\in\N$, define $M_r(k)$ to be the maximum cardinality of a finite
+$k$-uniform $r$-sunflower-free family of subsets of $\N$, and set $M_r(0)=1$.
+Any finite $k$-uniform $r$-sunflower-free family $\mathcal{F}$ on an arbitrary
+ground set $U$ uses at most $k\lvert\mathcal{F}\rvert$ elements of $U$, so an
+injection from $\bigcup_{S\in\mathcal{F}}S$ into $\N$ preserves set
+cardinalities and pairwise intersections and shows $\lvert\mathcal{F}\rvert\le
+M_r(k)$. In Section~\ref{sec:sunflowers}, we prove directly that
+$(r-1)^k\le M_r(k)\le k!(r-1)^k$ (where the upper bound is the classical
+Erd\H{o}s--Rado bound), establishing in particular that $M_r(k)$ is a finite
+positive integer for every $r\ge 2$ and $k\ge 1$. At $r=2$, any two distinct
+sets form a $2$-sunflower (with core equal to their intersection), so
+$M_2(k)=1$ for every $k\ge 1$. Define the \emph{optimal sunflower base}
+\begin{equation}\label{eq:optimal-base}
+ b_r=\sup_{k\ge 1}M_r(k)^{1/k}\in [r-1,\infty].
+\end{equation}
+Thus $b_2=1$, with $\log b_2=0$.
+
+Our first theorem settles Erd\H{o}s's 1964 equation~(8) for every fixed $r\ge 3$.
+
+\begin{theorem}[Limiting growth for Erd\H{o}s's equation~(8)]\label{thm:main}
+For every fixed integer $r\ge 3$, the optimal sunflower base satisfies
+$r-1\le b_r<\infty$, and
+\begin{equation}\label{eq:main-limit}
+ \lim_{N\to\infty}\frac{\log F_r(N)\,\log\log N}{\log N}
+ =\lim_{N\to\infty}\frac{\log f_r(N)\,\log\log N}{\log N}
+ =\log b_r.
+\end{equation}
+Equivalently, as $N\to\infty$,
+\[
+ F_r(N)=\exp\!\left((\log b_r+o(1))\frac{\log N}{\log\log N}\right).
+\]
+\end{theorem}
+
+The proof separates an unconditional correspondence between the
+number-theoretic growth rate and the combinatorial base from a single
+finiteness theorem for sunflowers. In the extended nonnegative reals
+$[0,\infty]$, the limit reduction holds unconditionally for every $r\ge 2$.
+
+\begin{theorem}[Unconditional reduction to the optimal base]\label{thm:extended}
+For every fixed integer $r\ge 2$,
+\[
+ \lim_{N\to\infty}\frac{\log F_r(N)\,\log\log N}{\log N}
+ =\lim_{N\to\infty}\frac{\log f_r(N)\,\log\log N}{\log N}
+ =\sup_{k\ge 1}\frac{\log M_r(k)}{k}
+\]
+in $[0,\infty]$.
+\end{theorem}
+
+For $r\ge 3$, the recent fixed-petal exponential sunflower theorem of
+OpenAI~\cite[Theorem~1.1]{OpenAI2026Sunflowers} provides a constant $B_r<\infty$
+such that $M_r(k)\le B_r^k$ for all $k\ge 1$. Theorem~\ref{thm:main} follows
+immediately from Theorem~\ref{thm:extended} together with $b_r\le B_r<\infty$.
+The exact value of $b_r$ for $r\ge 3$ remains open.
+
+\paragraph{Proof idea.}
+If we restrict attention to squarefree integers up to $N$, each integer $n$ is
+determined by its finite set of prime factors $P(n)$, and
+$P(\gcd(a,b))=P(a)\cap P(b)$. Thus $r$ distinct squarefree integers have equal
+pairwise greatest common divisors precisely when their prime-factor sets form
+an $r$-sunflower. Since every prime is at least $2$, an integer $n\le N$ can
+have at most $\log_2 N$ prime factors; a tighter bound holds when $n$ has only
+large prime factors. Specifically, if $y\ge 1$ is an integer cutoff and every
+prime factor $p$ of $n\le N$ satisfies $p>y$, then $p\ge y+1$, so $n$ has at
+most $\lfloor(\log N)/\log(y+1)\rfloor$ prime factors. Choosing the integer
+cutoff
+\[
+ y=\left\lfloor\frac{\log N}{(\log\log N)^3}\right\rfloor
+\]
+makes the factor-count threshold $\lfloor(\log N)/\log(y+1)\rfloor$ asymptotic
+to $\frac{\log N}{\log\log N}$.
+
+Two features of arbitrary subsets of $[N]$ require care. First, integers in
+$[N]$ need not be squarefree: higher prime powers can occur. Following
+McKenna~\cite{McKenna2005} and Sunder, Kumrawat, and
+Cheri~\cite{SunderKumrawatCheri2026}, we represent the prime factors $p>y$ of
+each integer $n$ by a set of \emph{valuation layers}
+$\{(p,1),\ldots,(p,v_p(n))\}$, where $v_p(n)$ is the exponent of $p$ in the
+prime factorization of $n$. Because intersecting two initial segments
+$\{1,\ldots,a\}\cap\{1,\ldots,b\}$ yields $\{1,\ldots,\min(a,b)\}$, pairwise
+intersections of layer sets track greatest common divisors on primes $p>y$
+exactly, and the cardinality of the layer set equals the number of prime
+factors $p>y$ counted with multiplicity. Second, small primes $p\le y$ can
+appear in many integers. We partition $A\subseteq[N]$ into classes (fibers)
+according to the tuple of exponents $(v_p(n))_{p\le y}$. Writing $\pi(y)$ for
+the number of primes $p\le y$, we have $\pi(y)\le y$, and each exponent
+$v_p(n)$ for $n\le N$ lies in $\{0,1,\ldots,\lfloor(\log N)/\log 2\rfloor\}$.
+Hence the number of nonempty fibers $Q$ satisfies
+\[
+ Q\le\left(\left\lfloor\frac{\log N}{\log 2}\right\rfloor+1\right)^{\pi(y)},
+\]
+so $\log Q=O((\log N)/(\log\log N)^2)$, which is negligible compared to
+$(\log N)/\log\log N$. Within each fiber, the small-prime part $s$ is fixed, so
+the remaining large-prime parts $h=n/s$ map injectively into layer sets of
+cardinality at most $J=\lfloor(\log N)/\log(y+1)\rfloor$, yielding at most
+$M_r(j)$ elements in each cardinality layer $0\le j\le J$.
+
+For the matching lower limit, Abbott~\cite[eq.~(7)]{Abbott1966} takes a
+$k$-uniform $r$-sunflower-free family $\mathcal{A}$ of maximum size $M_r(k)$ on
+$[m]$, partitions the first $mt$ primes into $t$ disjoint blocks of size $m$,
+and encodes each $t$-tuple $(A_1,\ldots,A_t)\in\mathcal{A}^t$ as a product of
+$kt$ distinct primes. If $r$ distinct encoded numbers had equal pairwise
+greatest common divisors, then in any block where two of them differed, all
+$r$ projections in $\mathcal{A}$ would have to be distinct because every set in
+$\mathcal{A}$ has the same size $k$ (Lemma~\ref{lem:equal-card}), producing a
+forbidden $r$-sunflower in $\mathcal{A}$. Choosing $t$ near
+$(1-\varepsilon)\frac{\log N}{k\log\log N}$ fits all $M_r(k)^t$ products
+inside $[N]$ for large $N$ using an elementary upper bound on the $s$-th prime
+(derived from scratch in Lemma~\ref{lem:chebyshev}). Letting $N\to\infty$,
+$\varepsilon\downarrow 0$, and taking the supremum over $k\ge 1$ closes the
+gap between the lower and upper limits.
+
+\paragraph{Organization.}
+Section~\ref{sec:sunflowers} establishes the combinatorial properties of
+$M_r(k)$ and $b_r$ from first principles and records OpenAI's exponential
+bound. Section~\ref{sec:upper} proves the finite valuation-layer estimate and
+the asymptotic upper bound. Section~\ref{sec:lower} derives the elementary
+$s$-th prime bound, proves Abbott's lower bound, and completes
+Theorems~\ref{thm:extended} and~\ref{thm:main}. Section~\ref{sec:history}
+places the result in the historical literature and describes the accompanying
+Lean~4 formalization.
+
+\section{Sunflowers, Uniform Extremal Numbers, and the Optimal Base}\label{sec:sunflowers}
+
+We begin by proving the basic properties of $M_r(k)$ needed for both halves of
+the main argument, keeping this section self-contained.
+
+\begin{proposition}[Elementary bounds and padding]\label{prop:sunflower-basics}
+Let $r\ge 2$ and $k\ge 1$ be integers.
+\begin{enumerate}
+ \item[\textup{(a)}] $M_r(1)=r-1$, and for $r=2$ we have $M_2(k)=1$ for all
+ $k\ge 1$.
+ \item[\textup{(b)}] Every $k$-uniform $r$-sunflower-free family $\mathcal{F}$
+ of subsets of $\N$ satisfies $\lvert\mathcal{F}\rvert\le k!(r-1)^k$. Moreover,
+ $(r-1)^k\le M_r(k)\le k!(r-1)^k$, so $M_r(k)$ is a well-defined positive
+ integer.
+ \item[\textup{(c)}] Any finite $r$-sunflower-free family $\mathcal{G}$ of
+ distinct subsets of $\N$, each of cardinality at most $k$, satisfies
+ $\lvert\mathcal{G}\rvert\le M_r(k)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) Any $r$ distinct singleton subsets of $\N$ have pairwise empty
+intersections and thus form an $r$-sunflower with core $\varnothing$. Hence
+every $1$-uniform $r$-sunflower-free family has at most $r-1$ members, while
+$\{\{1\},\ldots,\{r-1\}\}$ has size $r-1$ and contains no $r$ distinct members.
+When $r=2$, any two distinct sets $S_1,S_2$ form a $2$-sunflower with core
+$S_1\cap S_2$, so every $2$-sunflower-free family has at most one member; the
+singleton family $\{\{1,\ldots,k\}\}$ gives $M_2(k)=1$.
+
+(b) We prove the upper bound $\lvert\mathcal{F}\rvert\le k!(r-1)^k$ by
+induction on $k\ge 1$, following Erd\H{o}s and Rado~\cite{ErdosRado1960}. The
+case $k=1$ holds by part~(a). Suppose the bound holds for $k-1\ge 1$, and let
+$\mathcal{F}$ be a $k$-uniform $r$-sunflower-free family. Because $r$ pairwise
+disjoint sets form an $r$-sunflower with empty core, every pairwise disjoint
+subcollection of $\mathcal{F}$ has at most $r-1$ sets; greedy selection
+therefore produces a maximal pairwise disjoint collection
+$\mathcal{D}\subseteq\mathcal{F}$ in at most $r-1$ steps, with
+$\lvert\mathcal{D}\rvert\le r-1$. Write $U=\bigcup_{D\in\mathcal{D}}D$,
+so $\lvert U\rvert\le k(r-1)$. By maximality of $\mathcal{D}$, every set
+$S\in\mathcal{F}$ intersects $U$. For each $x\in U$, the family
+$\mathcal{F}_x=\{S\setminus\{x\}:S\in\mathcal{F},\ x\in S\}$ is
+$(k-1)$-uniform and $r$-sunflower-free (if $r$ sets in $\mathcal{F}_x$ had
+common pairwise intersection $K'$, restoring $x$ would give $r$ sets in
+$\mathcal{F}$ with common pairwise intersection $K'\cup\{x\}$). By the
+induction hypothesis, $\lvert\mathcal{F}_x\rvert\le (k-1)!(r-1)^{k-1}$.
+Summing over $x\in U$ gives
+\[
+ \lvert\mathcal{F}\rvert\le \sum_{x\in U}\lvert\mathcal{F}_x\rvert
+ \le k(r-1)\cdot (k-1)!(r-1)^{k-1}=k!(r-1)^k.
+\]
+Hence the set of cardinalities of $k$-uniform $r$-sunflower-free families of
+subsets of $\N$ is bounded above, and nonempty because $\{\{1,\ldots,k\}\}$ is
+$r$-sunflower-free; thus its maximum $M_r(k)$ exists as a positive integer at
+most $k!(r-1)^k$.
+
+To see $M_r(k)\ge(r-1)^k$, partition $\{1,\ldots,k(r-1)\}$ into $k$ disjoint
+blocks $B_1,\ldots,B_k$ of size $r-1$, and let $\mathcal{T}$ be the family of
+all $k$-element sets containing exactly one element from each block $B_i$. Then
+$\lvert\mathcal{T}\rvert=(r-1)^k$. Suppose $S_1,\ldots,S_r\in\mathcal{T}$
+formed an $r$-sunflower with core $K$. For each block $B_i$, write
+$S_u\cap B_i=\{x_{u,i}\}$. Since $S_u\cap S_v=K$ for all $u\ne v$, the
+intersection $K\cap B_i$ equals $\{x_{u,i}\}\cap\{x_{v,i}\}$ for all $u\ne v$.
+If $x_{u,i}=x_{v,i}$ for some $u\ne v$, then $x_{u,i}\in K\subseteq S_w$ for
+all $w$, forcing $x_{1,i}=\cdots=x_{r,i}$. Otherwise $x_{1,i},\ldots,x_{r,i}$
+would be $r$ distinct elements of $B_i$, impossible since
+$\lvert B_i\rvert=r-1$. Thus $x_{1,i}=\cdots=x_{r,i}$ for every $i$, so
+$S_1=\cdots=S_r$, contradicting that $S_1,\ldots,S_r$ are distinct.
+
+(c) Let $\mathcal{G}=\{S_1,\ldots,S_m\}$ be a finite $r$-sunflower-free
+family of distinct subsets of $\N$ with $\lvert S_i\rvert\le k$ for every
+$i$. Choose an integer $M$ exceeding every element appearing in
+$\bigcup_{i=1}^m S_i$, so $S_i\subseteq[M]$ for all $i$. For each
+$i\in\{1,\ldots,m\}$, choose a set $P_i\subseteq\{M+1,M+2,\ldots\}$ of
+\emph{private padding elements} of size $k-\lvert S_i\rvert$, ensuring that
+the sets $P_1,\ldots,P_m$ are pairwise disjoint and disjoint from $[M]$. Put
+$\widetilde{S}_i=S_i\cup P_i$. Then $\lvert\widetilde{S}_i\rvert=k$ for every
+$i$. Since $\widetilde{S}_i\cap[M]=S_i$, the map $S_i\mapsto\widetilde{S}_i$
+is injective, so $\widetilde{S}_1,\ldots,\widetilde{S}_m$ are distinct.
+Moreover, because $P_i$ is disjoint from $[M]$ and from $P_j$ for $j\ne i$, we
+have $\widetilde{S}_i\cap\widetilde{S}_j=S_i\cap S_j$ for all $i\ne j$.
+Consequently, $\{\widetilde{S}_1,\ldots,\widetilde{S}_m\}$ is a $k$-uniform
+$r$-sunflower-free family in $\N$, so $m\le M_r(k)$.
+\end{proof}
+
+In the product arguments of Sections~\ref{sec:sunflowers} and~\ref{sec:lower},
+we will project an $r$-sunflower onto one factor or prime block. The projected
+sets share a common pairwise intersection, yet two of them might coincide.
+When all sets have the same finite size, any single coincidence forces every
+set in the collection to be the same. Equal cardinality is necessary for this
+dichotomy: the three sets $\{1\},\{1\},\{1,2\}$ share pairwise intersection
+$\{1\}$ while having two distinct sets and one repeated set.
+
+\begin{lemma}[Equal-cardinality intersection dichotomy]\label{lem:equal-card}
+Let $r\ge 2$ and $k\ge 0$ be integers, and let $B_1,\ldots,B_r$ be finite sets
+each of cardinality $k$. Suppose there exists a set $K$ such that
+$B_u\cap B_v=K$ for all $1\le u<v\le r$. Then either $B_1=\cdots=B_r$, or
+$B_1,\ldots,B_r$ are pairwise distinct (and hence form an $r$-sunflower with
+core $K$).
+\end{lemma}
+
+\begin{proof}
+Suppose $B_u=B_v$ for some indices $u<v$. Then $K=B_u\cap B_v=B_u$. For any
+index $w\in\{1,\ldots,r\}$, if $w=u$ then $B_w=B_u$ directly; if $w\ne u$
+then $B_u=K=B_w\cap B_u\subseteq B_w$. Since $\lvert B_w\rvert=k=\lvert
+B_u\rvert<\infty$, we obtain $B_w=B_u$ for every $w$, so $B_1=\cdots=B_r$.
+\end{proof}
+
+Combining Proposition~\ref{prop:sunflower-basics} and Lemma~\ref{lem:equal-card}
+yields Abbott's supermultiplicativity inequality for $M_r(k)$ and shows that
+$\lim_{k\to\infty}(\log M_r(k))/k$ exists and equals the supremum (the
+superadditive root-limit principle known as Fekete's lemma), along with the
+equivalence for Erd\H{o}s's set-forcing threshold $g(k,r)$
+from~\cite[p.~644]{Erdos1964}.
+
+\begin{proposition}[Supermultiplicativity and the root limit]\label{prop:abbott-limit}
+Fix an integer $r\ge 2$.
+\begin{enumerate}
+ \item[\textup{(a)}] For all integers $k,h\ge 0$,
+ $M_r(k+h)\ge M_r(k)\,M_r(h)$.
+ \item[\textup{(b)}] With $b_r=\sup_{k\ge 1}M_r(k)^{1/k}\in[r-1,\infty]$, we
+ have
+ \[
+  \lim_{k\to\infty}\frac{\log M_r(k)}{k}
+  =\sup_{k\ge 1}\frac{\log M_r(k)}{k}
+  =\log b_r
+  \quad\text{in }[0,\infty].
+ \]
+ \item[\textup{(c)}] Define $g(k,r)$ to be the smallest integer $m$ such that
+ every family of $m$ distinct $k$-element sets contains an $r$-sunflower, and
+ define $g_{\mathrm{list}}(k,r)$ to be the analogous threshold when repeated
+ sets are permitted in an indexed list of length $m$ (requiring $r$ distinct
+ indices whose pairwise intersections agree). Then $g(k,r)=M_r(k)+1$,
+ $M_r(k)+1\le g_{\mathrm{list}}(k,r)\le (r-1)M_r(k)+1$, and both thresholds
+ satisfy $\lim_{k\to\infty}g(k,r)^{1/k}=\lim_{k\to\infty}g_{\mathrm{list}}(k,r)^{1/k}=b_r$
+ in $[r-1,\infty]$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) If $k=0$ or $h=0$, the claim reduces to $M_r(0)=1$. Assume $k,h\ge 1$, and
+choose $k$-uniform and $h$-uniform $r$-sunflower-free families $\mathcal{A}$
+and $\mathcal{B}$ of cardinalities $M_r(k)$ and $M_r(h)$. By translating the
+ground sets into disjoint subsets of $\N$ (for example, placing $\mathcal{A}$
+on odd integers via $x\mapsto 2x-1$ and $\mathcal{B}$ on even integers via
+$x\mapsto 2x$), we may assume
+$(\bigcup_{A\in\mathcal{A}}A)\cap(\bigcup_{B\in\mathcal{B}}B)=\varnothing$.
+Consider the family
+\[
+ \mathcal{C}=\{A\cup B: A\in\mathcal{A},\ B\in\mathcal{B}\}.
+\]
+Because the two ground sets are disjoint, $A$ and $B$ are uniquely recovered
+from $A\cup B$, so $\mathcal{C}$ is a $(k+h)$-uniform family of
+$M_r(k)M_r(h)$ distinct sets. Suppose $\mathcal{C}$ contained an $r$-sunflower
+$A_1\cup B_1,\ldots,A_r\cup B_r$ with core $K$. Let $K_{\mathcal{A}}$ and
+$K_{\mathcal{B}}$ be the intersections of $K$ with the two disjoint ground
+sets. Then $A_u\cap A_v=K_{\mathcal{A}}$ and $B_u\cap B_v=K_{\mathcal{B}}$ for
+all $1\le u<v\le r$. By Lemma~\ref{lem:equal-card}, $A_1,\ldots,A_r$ are
+either all equal or all distinct; since $\mathcal{A}$ is $r$-sunflower-free,
+they must be all equal. By the same reasoning, $B_1,\ldots,B_r$ are all equal.
+Hence $A_1\cup B_1=\cdots=A_r\cup B_r$, contradicting distinctness. Thus
+$\mathcal{C}$ is $r$-sunflower-free and $M_r(k+h)\ge M_r(k)M_r(h)$.
+
+(b) Write $a_k=\log M_r(k)\ge 0$ and $S=\sup_{k\ge 1}a_k/k\in[0,\infty]$.
+Clearly $\limsup_{k\to\infty}a_k/k\le S$. For the reverse inequality, fix any
+real number $\lambda<S$, and choose $m\ge 1$ such that $a_m/m>\lambda$. For
+every integer $k\ge m$, write $k=qm+t$ with integers $q\ge 1$ and
+$0\le t<m$. By repeated application of part~(a) together with $M_r(t)\ge 1$,
+\[
+ M_r(k)\ge M_r(qm)\,M_r(t)\ge M_r(m)^q.
+\]
+Taking logarithms and dividing by $k$ gives
+\[
+ \frac{a_k}{k}\ge \frac{q a_m}{qm+t}=\frac{a_m}{m}\cdot\frac{qm}{qm+t}.
+\]
+Since $0\le t<m$ and $q\to\infty$ as $k\to\infty$, the ratio $qm/(qm+t)$ tends
+to $1$, so $\liminf_{k\to\infty}a_k/k\ge a_m/m>\lambda$. Letting
+$\lambda\uparrow S$ yields $\lim_{k\to\infty}a_k/k=S$. Taking exponentials in
+$[1,\infty]$ shows $\lim_{k\to\infty}M_r(k)^{1/k}=b_r$.
+
+(c) By definition of $M_r(k)$, $g(k,r)=M_r(k)+1$. In any indexed list of
+$k$-element sets with no $r$ distinct indices whose pairwise intersections
+agree, each distinct set can appear at most $r-1$ times (otherwise $r$ copies
+of the same set have common pairwise intersection equal to that set itself).
+Removing duplicates leaves a $k$-uniform $r$-sunflower-free family of distinct
+sets, which has size at most $M_r(k)$, so the list has length at most
+$(r-1)M_r(k)$. Since a $k$-uniform $r$-sunflower-free family of size $M_r(k)$
+is also an avoiding list, $M_r(k)+1\le g_{\mathrm{list}}(k,r)\le
+(r-1)M_r(k)+1$. Because $M_r(k)\ge 1$, we have
+$M_r(k)\le g(k,r)\le 2M_r(k)$ and $M_r(k)\le g_{\mathrm{list}}(k,r)\le rM_r(k)$.
+Taking $k$-th roots and using $2^{1/k}\to 1$ and $r^{1/k}\to 1$ together with
+part~(b) completes the proof.
+\end{proof}
+
+Finally, we record the exponential fixed-petal sunflower bound proved by
+OpenAI~\cite[Theorem~1.1]{OpenAI2026Sunflowers}.
+
+\begin{theorem}[Fixed-petal exponential sunflower bound {\cite[Theorem~1.1]{OpenAI2026Sunflowers}}]\label{thm:openai}
+For each integer $r\ge 3$, there exists a constant $B_r\ge 1$ depending only
+on $r$ such that every family of distinct sets of size at most $k$ containing
+no $r$-sunflower has at most $B_r^k$ members, for every integer $k\ge 1$.
+\end{theorem}
+
+\begin{corollary}[Finiteness of the optimal base]\label{cor:finite-base}
+For every integer $r\ge 3$, the optimal sunflower base satisfies
+$r-1\le b_r\le B_r<\infty$, and in particular $\log b_r\ge \log 2>0$.
+\end{corollary}
+
+\begin{proof}
+The lower bound $b_r\ge r-1$ follows from Proposition~\ref{prop:sunflower-basics}(b).
+Theorem~\ref{thm:openai} gives $M_r(k)\le B_r^k$ for every $k\ge 1$, so
+$M_r(k)^{1/k}\le B_r$ for all $k\ge 1$, whence $b_r\le B_r<\infty$. Since
+$r\ge 3$, $\log b_r\ge \log(r-1)\ge\log 2>0$.
+\end{proof}
+
+Theorem~\ref{thm:main} relies on Theorem~\ref{thm:openai} solely for the
+qualitative finiteness $b_r<\infty$ of Corollary~\ref{cor:finite-base}; the
+explicit upper bound for $B_r$ in~\cite[Theorem~1.1]{OpenAI2026Sunflowers}
+does not enter the limiting constant $\log b_r$.
+
+\section{Prime-Power Valuation Layers and the Upper Bound}\label{sec:upper}
+
+For a prime $p$ and an integer $n\in\N$, write $v_p(n)$ for the $p$-adic
+valuation of $n$, that is, the largest integer $e\ge 0$ such that $p^e\mid n$.
+Fundamental properties of prime factorization give
+\[
+ v_p(\gcd(a,b))=\min(v_p(a),v_p(b))
+\]
+for all $a,b\in\N$ and every prime $p$. Fix an integer cutoff $y\ge 1$, and
+factor any $n\in\N$ uniquely as
+\[
+ n=s_y(n)\,h_y(n),\qquad
+ s_y(n)=\prod_{\substack{p\le y\\ p\text{ prime}}}p^{v_p(n)},\qquad
+ h_y(n)=\prod_{\substack{p>y\\ p\text{ prime}}}p^{v_p(n)}.
+\]
+Thus $s_y(n)$ is the \emph{$y$-smooth part} of $n$, and $h_y(n)$ is the
+\emph{$y$-rough part} of $n$. Because $s_y(n)$ and $h_y(m)$ have no common
+prime factors, for any $a,b\in\N$ we have
+\begin{equation}\label{eq:gcd-split}
+ \gcd(a,b)=\gcd(s_y(a),s_y(b))\,\gcd(h_y(a),h_y(b)).
+\end{equation}
+In particular, if $a$ and $b$ have the same smooth part $s_y(a)=s_y(b)=s$, then
+$\gcd(a,b)=s\,\gcd(h_y(a),h_y(b))$.
+
+To convert the rough part $h_y(n)$ into a finite set whose intersections track
+greatest common divisors with multiplicity, define the
+\emph{valuation-layer set}
+\begin{equation}\label{eq:layer-set}
+ D_y(n)=\{(p,j)\in\N\times\N : p\text{ prime},\ p>y,\ 1\le j\le v_p(n)\}.
+\end{equation}
+Since each prime $p>y$ contributes the initial segment $\{1,\ldots,v_p(n)\}$
+of height $v_p(n)=v_p(h_y(n))$, intersecting two initial segments gives the
+shorter segment of length $\min(v_p(a),v_p(b))$, which yields
+\begin{equation}\label{eq:layer-inter}
+ D_y(\gcd(a,b))=D_y(a)\cap D_y(b)\qquad\text{for all }a,b\in\N.
+\end{equation}
+For example, take cutoff $y=3$ and the two numbers
+\[
+ n_1=2^2\cdot 3\cdot 5^2\cdot 7=2100,\qquad
+ n_2=2^2\cdot 3\cdot 5\cdot 7^3=20580.
+\]
+Both share the $3$-smooth part $s_3(n_1)=s_3(n_2)=2^2\cdot 3=12$, and their
+$3$-rough parts are $h_3(2100)=5^2\cdot 7=175$ and
+$h_3(20580)=5\cdot 7^3=1715$. Their layer sets are
+\[
+ D_3(2100)=\{(5,1),(5,2),(7,1)\},\qquad
+ D_3(20580)=\{(5,1),(7,1),(7,2),(7,3)\},
+\]
+whose intersection is $\{(5,1),(7,1)\}=D_3(35)=D_3(\gcd(175,1715))$, while the
+overall greatest common divisor is $\gcd(2100,20580)=12\cdot 35=420$. When
+$h_y(n)=1$, $D_y(n)=\varnothing$, and~\eqref{eq:layer-inter} remains valid.
+
+Write $\pi(y)$ for the number of primes $p\le y$. By~\eqref{eq:layer-set}, the
+total number of prime factors of $h_y(n)$ counted with multiplicity is
+$\sum_{p>y}v_p(n)=\lvert D_y(n)\rvert$.
+
+\begin{lemma}[Finite valuation-layer bound]\label{lem:finite-upper}
+Let $N\ge 1$, $r\ge 2$, and $y\ge 1$ be integers, and set
+$B=\lfloor\log N/\log 2\rfloor$ and $J=\lfloor\log N/\log(y+1)\rfloor$. Then
+\[
+ F_r(N)\le (B+1)^{\pi(y)}\sum_{j=0}^{J}M_r(j).
+\]
+\end{lemma}
+
+\begin{proof}
+Let $A\subseteq[N]$ be an $r$-gcd-free set of maximum size $\lvert A\rvert=F_r(N)$.
+For every $n\in A$ and every prime $p\le y$, we have
+$2^{v_p(n)}\le p^{v_p(n)}\le n\le N$, so $0\le v_p(n)\le B$. Thus the
+small-prime valuation tuple $(v_p(n))_{p\le y}$ takes at most $(B+1)^{\pi(y)}$
+distinct values as $n$ ranges over $A$. Partition $A$ into nonempty fibers
+$A_1,\ldots,A_Q$ according to this tuple, where $1\le Q\le (B+1)^{\pi(y)}$.
+
+Fix one fiber $A_q$, on which the smooth part $s_y(n)=s$ is constant. We
+check that the map $n\mapsto D_y(n)$ is injective on $A_q$. Indeed, if
+$n,n'\in A_q$ satisfy $D_y(n)=D_y(n')$, then $v_p(n)=v_p(n')$ for every prime
+$p>y$ (as $\lvert D_y(n)\cap(\{p\}\times\N)\rvert=v_p(n)$) as well as for
+every prime $p\le y$, so $n=n'$ by unique prime factorization.
+
+Next we verify that the image family $\mathcal{F}_q=\{D_y(n):n\in A_q\}$ is
+$r$-sunflower-free. Suppose $\mathcal{F}_q$ contained an $r$-sunflower
+$D_y(n_1),\ldots,D_y(n_r)$ with core $K$. By injectivity of $n\mapsto D_y(n)$
+on $A_q$, the elements $n_1,\ldots,n_r\in A_q$ are pairwise distinct. For all
+$1\le u<v\le r$,~\eqref{eq:layer-inter} gives
+$D_y(\gcd(n_u,n_v))=D_y(n_u)\cap D_y(n_v)=K$. Because $r\ge 2$, the core $K$
+equals $D_y(n_1)\cap D_y(n_2)=D_y(\gcd(n_1,n_2))$, so for every prime $p>y$,
+\[
+ v_p(\gcd(n_u,n_v))=v_p(\gcd(n_1,n_2)).
+\]
+For every prime $p\le y$, $v_p(n_u)=v_p(s)=v_p(n_1)$ for all $u$, so
+$v_p(\gcd(n_u,n_v))=v_p(s)=v_p(\gcd(n_1,n_2))$ as well. Hence
+$\gcd(n_u,n_v)=\gcd(n_1,n_2)$ for all $1\le u<v\le r$, contradicting that $A$
+is $r$-gcd-free. Thus $\mathcal{F}_q$ is $r$-sunflower-free.
+
+Now partition $\mathcal{F}_q$ by set cardinality $j=\lvert D_y(n)\rvert$. For
+every $n\in A_q$, each prime $p>y$ is an integer exceeding $y$ and therefore
+satisfies $p\ge y+1$, so
+\[
+ (y+1)^{\lvert D_y(n)\rvert}
+ =\prod_{\substack{p>y\\ p\text{ prime}}}(y+1)^{v_p(n)}
+ \le \prod_{\substack{p>y\\ p\text{ prime}}}p^{v_p(n)}
+ =h_y(n)\le n\le N.
+\]
+Taking logarithms gives $\lvert D_y(n)\rvert\log(y+1)\le\log N$, so
+$0\le \lvert D_y(n)\rvert\le J$. For $j=0$, at most one set has size $0$
+(namely $\varnothing$, corresponding to $h_y(n)=1$), matching $M_r(0)=1$. For
+each $1\le j\le J$, the size-$j$ layer $\mathcal{F}_{q,j}=\{S\in\mathcal{F}_q
+:\lvert S\rvert=j\}$ is a finite $j$-uniform $r$-sunflower-free family of
+subsets of $\N\times\N$. Using any bijection between $\N\times\N$ and $\N$ gives
+$\lvert\mathcal{F}_{q,j}\rvert\le M_r(j)$. Summing over $0\le j\le J$ and then
+over the $Q\le (B+1)^{\pi(y)}$ fibers yields
+\[
+ F_r(N)=\sum_{q=1}^{Q}\lvert\mathcal{F}_q\rvert
+ =\sum_{q=1}^{Q}\sum_{j=0}^{J}\lvert\mathcal{F}_{q,j}\rvert
+ \le (B+1)^{\pi(y)}\sum_{j=0}^{J}M_r(j). \qedhere
+\]
+\end{proof}
+
+\begin{proposition}[Asymptotic upper bound]\label{prop:upper-bound}
+Let $r\ge 2$ be an integer, and suppose $b\in[1,\infty)$ satisfies
+$M_r(j)\le b^j$ for every integer $j\ge 1$. Then
+\[
+ \limsup_{N\to\infty}\frac{\log F_r(N)\,\log\log N}{\log N}\le \log b.
+\]
+\end{proposition}
+
+\begin{proof}
+Let $N$ be a positive integer large enough that $L=\log N\ge e^8$ (for instance
+$N\ge e^{2981}$, since $e^8<2981$ gives $L=\log N\ge 2981>e^8$). Then
+$\ell=\log L\ge 8$. Since $e^t\ge 1+t$ for all real $t$, setting $t=\log(x/e)$
+for any $x>0$ gives $x/e\ge 1+\log x-1=\log x$, that is, $\log x\le x/e$.
+Applying this inequality at $x=\ell^{1/2}$ yields
+\[
+ 3\log\ell = 6\log(\ell^{1/2})\le \frac{6}{e}\,\ell^{1/2}.
+\]
+Because $2.8^2=7.84<8$ gives $\sqrt{8}>2.8$ and $e>2.7$, for $\ell\ge 8$ we have
+$\ell^{1/2}=\ell/\ell^{1/2}\le \ell/\sqrt{8}$, so
+\[
+ 3\log\ell\le \frac{6}{e\sqrt{8}}\,\ell<\frac{6}{2.7\times 2.8}\,\ell=\frac{6}{7.56}\,\ell<0.8\,\ell,
+\]
+and thus $\ell-3\log\ell>0.2\,\ell\ge 1.6$. Furthermore, the function
+$x\mapsto x/(\log x)^3$ has derivative $(\log x-3)/(\log x)^4>0$ for
+$\log x>3$, so it is increasing on $[e^3,\infty)$. Since $L\ge e^8>e^3$, and
+since $e^2>2.7^2=7.29$, $e^4>7.29^2>53$, and $e^8>53^2=2809>5\cdot 512=2560$,
+we have $L/\ell^3\ge e^8/8^3=e^8/512>5$. Consequently, the integer cutoff
+\[
+ y=\left\lfloor\frac{L}{\ell^3}\right\rfloor
+\]
+satisfies $y\ge 5$ and $y+1>L/\ell^3>1$.
+
+Write $T=L/\ell$, $B=\lfloor L/\log 2\rfloor$, and
+$J=\lfloor L/\log(y+1)\rfloor$. By Lemma~\ref{lem:finite-upper} together with
+$M_r(0)=1=b^0$ and $M_r(j)\le b^j\le b^J$ (using $b\ge 1$), we have
+\[
+ F_r(N)\le (B+1)^{\pi(y)}\,(J+1)\,b^J.
+\]
+Taking logarithms gives
+\[
+ \log F_r(N)\le \pi(y)\log(B+1)+\log(J+1)+J\log b.
+\]
+We bound the three terms on the right-hand side. First, every prime in
+$\{1,\ldots,y\}$ is at least $2$, so $\pi(y)\le y\le L/\ell^3$. Because
+$1/\log 2<1.5$ and $L\ge e^8>2$, we have $B+1\le L/\log 2+1<1.5 L+1<2L$, so
+$\log(B+1)\le \ell+\log 2\le 2\ell$ (as $\ell\ge 8>\log 2$). Hence
+\[
+ \frac{\pi(y)\log(B+1)}{T}\le \frac{(L/\ell^3)(2\ell)}{L/\ell}
+ =\frac{2}{\ell}\longrightarrow 0\qquad(N\to\infty).
+\]
+Second, since $y\ge 5$, we have $\log(y+1)>\log 2$, so $J+1\le L/\log 2+1<2L$
+and
+\[
+ \frac{\log(J+1)}{T}\le \frac{\ell+\log 2}{L/\ell}\longrightarrow 0\qquad(N\to\infty).
+\]
+Third, $y+1>L/\ell^3$ gives $\log(y+1)>\ell-3\log\ell>0$, so
+\[
+ \frac{J}{T}\le \frac{L/(\ell-3\log\ell)}{L/\ell}
+ =\frac{1}{1-3(\log\ell)/\ell}\longrightarrow 1\qquad(N\to\infty).
+\]
+Dividing the inequality for $\log F_r(N)$ by $T$ and taking the upper limit as
+$N\to\infty$ yields $\limsup_{N\to\infty}(\log F_r(N))/T\le \log b$.
+\end{proof}
+
+\section{Disjoint Prime Blocks and Abbott's Lower Bound}\label{sec:lower}
+
+To construct large $r$-gcd-free subsets of $[N]$, we follow Abbott's prime-block
+product~\cite[eq.~(7)]{Abbott1966}. Let us illustrate the construction on a
+small example before stating the general estimate. Take $r=3$, $k=2$, and the
+$5$-cycle $\mathcal{A}=\{\{1,2\},\{2,3\},\{3,4\},\{4,5\},\{5,1\}\}$ on $[5]$.
+Any two edges of a $5$-cycle meet in at most one vertex, so $\mathcal{A}$
+contains no $3$-sunflower (three edges meeting at the same vertex or pairwise
+disjoint). Take $t=2$ disjoint blocks of $5$ consecutive primes,
+\[
+ p_{1,1},\ldots,p_{1,5}=2,3,5,7,11\qquad\text{and}\qquad
+ p_{2,1},\ldots,p_{2,5}=13,17,19,23,29.
+\]
+For each pair $(A_1,A_2)\in\mathcal{A}^2$ with $A_1=\{u_1,v_1\}$ and
+$A_2=\{u_2,v_2\}$, form the product $p_{1,u_1}p_{1,v_1}p_{2,u_2}p_{2,v_2}$.
+This produces $5^2=25$ distinct squarefree integers, the largest being
+$7\cdot 11\cdot 23\cdot 29=51359$, with no three elements sharing a common
+pairwise greatest common divisor.
+
+To place $M_r(k)^t$ products inside $[N]$ for large $N$, we need an upper bound
+on the $s$-th prime $p_s$. To keep the proof self-contained, we derive an
+explicit Chebyshev-style bound from scratch in a few lines.
+
+\begin{lemma}[Self-contained bound for the $s$-th prime]\label{lem:chebyshev}
+For every integer $s\ge 1$, the $s$-th prime $p_s$ satisfies
+\[
+ p_s\le 8s\log_2(4s).
+\]
+\end{lemma}
+
+\begin{proof}
+Fix any integer $m\ge 1$. Because $\binom{2m}{m}$ is the largest of the $2m+1$
+binomial coefficients $\binom{2m}{j}$ ($0\le j\le 2m$) whose sum is $4^m$, we
+have $\binom{2m}{m}\ge 4^m/(2m+1)>2^m$ for $m\ge 4$ (and directly for
+$m=1,2,3$: $2\ge 2^1$, $6\ge 2^2$, $20\ge 2^3$, so $\binom{2m}{m}\ge 2^m$ for
+all $m\ge 1$). Next we record Legendre's factorial valuation formula: for any
+prime $p$ and any $n\in\N$, each integer $k\in\{1,\ldots,n\}$ contributes
+$v_p(k)=\sum_{i=1}^{\lfloor\log n/\log p\rfloor}\mathbf{1}_{p^i\mid k}$ to
+$v_p(n!)=\sum_{k=1}^n v_p(k)$; exchanging the finite sums counts the
+$\lfloor n/p^i\rfloor$ multiples of $p^i$ in $\{1,\ldots,n\}$, giving
+$v_p(n!)=\sum_{i=1}^{\lfloor\log n/\log p\rfloor}\lfloor n/p^i\rfloor$.
+Applying this to $\binom{2m}{m}=(2m)!/(m!)^2$ gives, for every prime $p\le 2m$,
+\[
+ e_p\coloneqq v_p\!\left(\binom{2m}{m}\right)
+ =\sum_{i=1}^{\lfloor\log(2m)/\log p\rfloor}
+ \left(\left\lfloor\frac{2m}{p^i}\right\rfloor-2\left\lfloor\frac{m}{p^i}\right\rfloor\right).
+\]
+Writing any real number $x$ as $x=\lfloor x\rfloor+\{x\}$ with $0\le\{x\}<1$,
+we have $2x=2\lfloor x\rfloor+2\{x\}$ with $0\le 2\{x\}<2$, so
+$\lfloor 2x\rfloor-2\lfloor x\rfloor=\lfloor 2\{x\}\rfloor\in\{0,1\}$. Hence
+every summand is at most $1$, giving $e_p\le\lfloor\log(2m)/\log p\rfloor$
+and therefore $p^{e_p}\le 2m$. Every prime dividing $\binom{2m}{m}$ is at most
+$2m$, whence
+\[
+ 2^m\le\binom{2m}{m}=\prod_{\substack{p\le 2m\\ p\text{ prime}}}p^{e_p}\le (2m)^{\pi(2m)}.
+\]
+Taking base-$2$ logarithms gives $\pi(2m)\ge m/\log_2(2m)$.
+
+Now given $s\ge 1$, put $m=4s\lceil\log_2(2s)\rceil\ge 4s$. Then $2m\ge 8s$, and
+since $\lceil\log_2(2s)\rceil\le \log_2(2s)+1=\log_2(4s)$, we have
+$2m\le 8s\log_2(4s)$. By induction on $s\ge 1$, we have $2s\le 2^{2s-1}$ (for
+$s=1$, $2=2^1$; if $2s\le 2^{2s-1}$, then $2(s+1)\le 4s\le 2\cdot
+2^{2s-1}=2^{2s}<2^{2(s+1)-1}$). Hence $\log_2(2s)\le 2s-1$, so
+$\lceil\log_2(2s)\rceil\le 2s-1<2s$, giving $2m\le 8s\cdot 2s=16s^2=(4s)^2$.
+Also $1\le\lceil\log_2(2s)\rceil$ for $s\ge 1$, so
+$\log_2(2m)\le 2\log_2(4s)=2\bigl(1+\log_2(2s)\bigr)\le 4\lceil\log_2(2s)\rceil$.
+Therefore
+\[
+ \pi(2m)\ge \frac{m}{\log_2(2m)}
+ \ge \frac{4s\lceil\log_2(2s)\rceil}{4\lceil\log_2(2s)\rceil}=s.
+\]
+Hence at least $s$ primes lie in $[1,2m]$, which means $p_s\le 2m\le 8s\log_2(4s)$.
+\end{proof}
+
+\begin{proposition}[Abbott's prime-block lower bound {\cite[eq.~(7)]{Abbott1966}}]\label{prop:abbott-lower}
+Let $r\ge 2$ and $k\ge 1$ be integers. Then
+\[
+ \liminf_{N\to\infty}\frac{\log F_r(N)\,\log\log N}{\log N}\ge\frac{\log M_r(k)}{k}.
+\]
+\end{proposition}
+
+\begin{proof}
+Choose a $k$-uniform $r$-sunflower-free family $\mathcal{A}$ of subsets of
+$\N$ with $\lvert\mathcal{A}\rvert=M=M_r(k)$. Relabeling the elements of the
+finite union $\bigcup_{A\in\mathcal{A}}A$ as $\{1,\ldots,m\}$ (where
+$m\le kM$), we may regard $\mathcal{A}$ as a family of $k$-element subsets of
+$[m]$. Fix a real parameter $\varepsilon\in(0,1)$, and for any integer $N\ge 27$
+(so $\log N\ge 3\log 3>e$ and $\log\log N>1>0$) define
+\[
+ t=\left\lfloor (1-\varepsilon)\frac{\log N}{k\log\log N}\right\rfloor.
+\]
+For all sufficiently large $N$, we have $t\ge 1$. Partition the first $mt$
+primes $p_1<p_2<\cdots<p_{mt}$ into $t$ disjoint blocks of size $m$, labeling
+the primes in the $i$-th block ($1\le i\le t$) as $p_{i,1},\ldots,p_{i,m}$.
+Define a map $n\colon\mathcal{A}^t\to\N$ by
+\[
+ n(A_1,\ldots,A_t)=\prod_{i=1}^{t}\prod_{a\in A_i}p_{i,a}.
+\]
+Let $S=n(\mathcal{A}^t)$. Because the $mt$ primes are distinct, the prime
+factors of $n(A_1,\ldots,A_t)$ in the $i$-th block are precisely
+$\{p_{i,a}:a\in A_i\}$, which determines $A_i$ uniquely. Hence $n$ is
+injective on $\mathcal{A}^t$, and $\lvert S\rvert=M^t$.
+
+We show that $S$ is $r$-gcd-free. Suppose $r$ distinct elements
+$n(\mathbf{A}^{(1)}),\ldots,n(\mathbf{A}^{(r)})\in S$, where
+$\mathbf{A}^{(u)}=(A_1^{(u)},\ldots,A_t^{(u)})$, had pairwise greatest common
+divisors all equal to some $d\in\N$. For each block $i\in\{1,\ldots,t\}$, write $K_i=\{a\in[m]:p_{i,a}\mid d\}$.
+Because every element of $S$ is a product of distinct primes (squarefree), an
+index $a\in[m]$ belongs to $A_i^{(u)}\cap A_i^{(v)}$ if and only if $p_{i,a}$
+divides both $n(\mathbf{A}^{(u)})$ and $n(\mathbf{A}^{(v)})$, which holds if
+and only if $p_{i,a}$ divides $\gcd(n(\mathbf{A}^{(u)}),n(\mathbf{A}^{(v)}))=d$,
+that is, $a\in K_i$. Hence for all $1\le u<v\le r$,
+\[
+ A_i^{(u)}\cap A_i^{(v)}=K_i.
+\]
+All $r$ sets $A_i^{(1)},\ldots,A_i^{(r)}\in\mathcal{A}$ have size $k$. By
+Lemma~\ref{lem:equal-card}, in every block $i$ they are either all equal or
+pairwise distinct. Since $\mathcal{A}$ is $r$-sunflower-free, they cannot be
+pairwise distinct, so $A_i^{(1)}=\cdots=A_i^{(r)}$ for every $i\in\{1,\ldots,t\}$.
+Therefore $\mathbf{A}^{(1)}=\cdots=\mathbf{A}^{(r)}$, contradicting that the
+$r$ integers are distinct. Thus $S$ is $r$-gcd-free.
+
+Finally, we verify $S\subseteq[N]$ for all sufficiently large $N$. Write
+$L=\log N$ and $\ell=\log L$. Each integer $n(\mathbf{A})\in S$ is a product
+of $kt$ primes, each at most $p_{mt}$. Since $t\le L/(k\ell)$, we have
+$mt\le (m/k)L/\ell$, and Lemma~\ref{lem:chebyshev} gives
+\[
+ p_{mt}\le 8mt\log_2(4mt)
+ \le \frac{8m}{k}\cdot\frac{L}{\ell}\cdot\frac{1}{\log 2}\log\!\left(\frac{4mL}{k\ell}\right).
+\]
+Since $\log\bigl(\frac{4mL}{k\ell}\bigr)=\ell+\log\frac{4m}{k}-\log\ell\le 2\ell$
+for all sufficiently large $N$, we obtain $p_{mt}\le C_1 L$ where
+$C_1=\frac{16m}{k\log 2}$ depends only on $r,k$ (via $m$). Consequently, for
+all sufficiently large $N$,
+\[
+ \log n(\mathbf{A})\le kt\log p_{mt}
+ \le (1-\varepsilon)\frac{L}{\ell}\bigl(\ell+\log C_1\bigr)
+ =(1-\varepsilon)\left(1+\frac{\log C_1}{\ell}\right)L\le L,
+\]
+because $\ell=\log\log N\to\infty$ while $\varepsilon\in(0,1)$ and $C_1$ are
+fixed. Hence $S\subseteq[N]$, so $F_r(N)\ge\lvert S\rvert=M^t$. Since
+$t>(1-\varepsilon)\frac{L}{k\ell}-1$ by definition of the floor function, and
+since $M=M_r(k)\ge 1$ gives $\log M\ge 0$, taking logarithms and dividing by
+$L/\ell$ yields
+\[
+ \frac{\log F_r(N)\,\log\log N}{\log N}
+ \ge \frac{t\log M}{L/\ell}
+ \ge \left((1-\varepsilon)\frac{1}{k}-\frac{\ell}{L}\right)\log M
+\]
+for all sufficiently large $N$. Letting $N\to\infty$ gives
+$\liminf_{N\to\infty}\frac{\log F_r(N)\,\log\log N}{\log N}
+\ge (1-\varepsilon)\frac{\log M}{k}$, and letting $\varepsilon\downarrow 0$
+yields the proposition.
+\end{proof}
+
+We now assemble Theorems~\ref{thm:extended} and~\ref{thm:main}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:extended}]
+Fix $r\ge 2$ and write $T(N)=\frac{\log N}{\log\log N}$ and
+$S=\sup_{k\ge 1}\frac{\log M_r(k)}{k}\in[0,\infty]$. By
+Proposition~\ref{prop:abbott-lower}, for every $k\ge 1$ we have
+\[
+ \liminf_{N\to\infty}\frac{\log F_r(N)}{T(N)}\ge\frac{\log M_r(k)}{k}.
+\]
+Taking the supremum over $k\ge 1$ gives
+$\liminf_{N\to\infty}\frac{\log F_r(N)}{T(N)}\ge S$. If $S=\infty$, this
+immediately forces $\lim_{N\to\infty}\frac{\log F_r(N)}{T(N)}=\infty=S$. If
+$S<\infty$, put $b=e^S\in[1,\infty)$. By definition of $S$, every integer
+$j\ge 1$ satisfies $\frac{\log M_r(j)}{j}\le S$, hence $M_r(j)\le b^j$.
+Applying Proposition~\ref{prop:upper-bound} gives
+\[
+ \limsup_{N\to\infty}\frac{\log F_r(N)}{T(N)}\le\log b=S.
+\]
+Combining the lower and upper limits proves
+$\lim_{N\to\infty}\frac{\log F_r(N)}{T(N)}=S$ in $[0,\infty]$. Finally, by
+\eqref{eq:threshold-gap}, $0\le \frac{\log f_r(N)}{T(N)}-\frac{\log F_r(N)}{T(N)}
+\le \frac{\log 2}{T(N)}\to 0$ as $N\to\infty$, so $f_r(N)$ shares the same
+limit $S$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Fix $r\ge 3$. By Corollary~\ref{cor:finite-base}, $r-1\le b_r<\infty$, so the
+supremum in Theorem~\ref{thm:extended} equals $\log b_r\in[\log 2,\infty)$.
+Applying Theorem~\ref{thm:extended} yields~\eqref{eq:main-limit}, and
+exponentiating gives $F_r(N)=\exp\bigl((\log b_r+o(1))\frac{\log N}{\log\log N}\bigr)$.
+\end{proof}
+
+\section{Historical Context and Machine-Checked Formalization}\label{sec:history}
+
+\subsection{Literature and antecedents}\label{sec:literature}
+
+The problem of determining $f_r(N)$ and the limiting constant in~\eqref{eq:main-limit}
+has a sixty-year history linking extremal number theory and the sunflower
+conjecture. Table~\ref{tab:literature} summarizes the main contributions and
+their relation to Theorems~\ref{thm:main} and~\ref{thm:extended}.
+
+\begin{table}[ht]
+\centering
+\caption{Selected prior contributions related to Erd\H{o}s's 1964 equation~(8).}
+\label{tab:literature}
+\small
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.27\textwidth} >{\raggedright\arraybackslash}p{0.68\textwidth} @{}}
+\toprule
+Source & Relation to the present result \\
+\midrule
+Erd\H{o}s (1964) \cite[pp.~644--646]{Erdos1964} &
+Introduces $f_r(N)$ and $g(k,r)$, outlines prime-factor splitting near $\log N$ for equation~(7), and poses the existence and value of the normalized limit in equation~(8). \\
+\addlinespace
+Abbott (1965, \S4.3, p.~55) \cite{Abbott1965} &
+States for $r=3$ that an exponential sunflower bound $M_3(\ell)<c^\ell$ implies $F_3(N)<c^{(\log N)/\log\log N}$ with the same base $c$ (without printed proof on that page); taking $c\downarrow b_3$ contains the sharp $3$-petal upper limit once $b_3<\infty$. \\
+\addlinespace
+Abbott (1966) \cite[Theorem~1, eq.~(7)]{Abbott1966} &
+Proves supermultiplicativity $M_r(k+h)\ge M_r(k)M_r(h)$ and constructs the $t$-block prime product giving Proposition~\ref{prop:abbott-lower} for every fixed $r\ge 3$ and $k\ge 1$. \\
+\addlinespace
+Gardner (1967) \cite{Gardner1967}; Abbott--Hanson (1970) \cite{AbbottHanson1970} &
+Gardner (Theorem~2.2.4, crediting Erd\H{o}s's correspondence with Abbott) establishes the combinatorial root limit $\lim_k M_r(k)^{1/k}=b_r$ and restates Abbott's integer lower bound as eq.~(3.1.2). In a separate direction, Abbott and Hanson (cited in~\cite[p.~123]{Erdos1973}) prove $F_3(N)\le N^{1/2+\varepsilon}$ unconditionally prior to the exponential sunflower bound. \\
+\addlinespace
+McKenna (2005) \cite{McKenna2005}; Sunder--Kumrawat--Cheri (April 2026) \cite{SunderKumrawatCheri2026} &
+McKenna studies sunflowers on divisor lattices graded by total prime-factor multiplicity $\sum_p v_p(n)$. Sunder, Kumrawat, and Cheri (\S\S2, 4) formalize the smooth-fiber and valuation-layer encoding with cutoff $y=\log N$, which incurs an $O((\log N)/\log\log N)$ additive loss in $\log F_r(N)$ from the small-prime fiber count; lowering the cutoff to $y=\lfloor(\log N)/(\log\log N)^3\rfloor$ reduces that additive loss to $o((\log N)/\log\log N)$ while keeping $\lfloor(\log N)/\log(y+1)\rfloor\sim(\log N)/\log\log N$. \\
+\addlinespace
+OpenAI (24 November 2026) \cite{OpenAI2026Sunflowers} &
+Proves Theorem~\ref{thm:openai}, establishing $b_r<\infty$ for every fixed $r\ge 3$ and proving $b_r=\lim_{k\to\infty}M_r(k)^{1/k}$ via Abbott's supermultiplicativity. \\
+\addlinespace
+Hughes, Kitamura (November 2026) \cite{Hughes2026,Kitamura2026}; White (29 November 2026) \cite{White2026} &
+Hughes and Kitamura give Lean~4 proofs showing $\log F_r(N)=\Theta_r((\log N)/\log\log N)$ (bounded above and below up to $r$-dependent constant factors, using a coarser cutoff $y\approx\sqrt{\log N}$) without identifying the sharp constant $\log b_r$; White independently replays OpenAI's sunflower bound and Hughes's \#535 theorem in Lean~4. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two additional points clarify the scope of Theorem~\ref{thm:main}. First, in a
+later survey~\cite[p.~123]{Erdos1973}, Erd\H{o}s recorded a strengthened
+version of the problem requiring that the pairwise greatest common divisors
+satisfy the primitive condition $\gcd(a_i/d,d)=1$ (which forbids higher powers
+of primes dividing $d$ from appearing in $a_i/d$); Theorem~\ref{thm:main}
+addresses the original 1964 formulation~\cite[p.~644]{Erdos1964} without that
+extra condition, where the valuation-layer encoding~\eqref{eq:layer-set}
+captures full prime-power multiplicities directly. Second, while
+Theorem~\ref{thm:main} identifies the exact limiting constant as $\log b_r$,
+computing $b_r$ explicitly or deciding whether $b_r=O(r)$ remains an open
+combinatorial problem~\cite[pp.~1, 35]{OpenAI2026Sunflowers}.
+
+\subsection{Reference-gated Lean~4 formalization}\label{sec:lean}
+
+The main results in this paper are accompanied by a Lean~4 formalization in the
+public repository
+\begin{center}
+\url{https://github.com/crabsatellite/erdos-535-equal-gcd-limit}
+\end{center}
+targeting Lean~\texttt{4.34.1} and Mathlib (the standard Lean mathematical
+library, at commit \texttt{d13f23b723b8}). To keep formal verification
+transparent, we distinguish two verification levels. A theorem is
+\emph{kernel-checked} when every step from Lean's three standard foundational
+axioms (propositional extensionality \texttt{propext}, classical choice
+\texttt{Classical.choice}, and quotient soundness \texttt{Quot.sound}) is
+verified by Lean's type-checking kernel with zero additional axioms. A theorem
+is \emph{reference-gated} when its formal proof is verified modulo one
+explicitly isolated axiom recording an externally verified theorem statement.
+
+The local Lean development formalizes Theorem~\ref{thm:extended}, the value
+$M_r(1)=r-1$ of Proposition~\ref{prop:sunflower-basics}(a),
+Proposition~\ref{prop:sunflower-basics}(c), Proposition~\ref{prop:abbott-lower},
+Proposition~\ref{prop:upper-bound}, Proposition~\ref{prop:abbott-limit}(a), and
+the finite-base case of Proposition~\ref{prop:abbott-limit}(b) using Mathlib
+and the three standard axioms alone; all five axiom-free modules and
+\texttt{Erdos535ReferenceGate.lean} compile from source under
+\texttt{--trust=0} and pass fresh kernel replay via \texttt{leanchecker
+--fresh}, with precompiled artifacts archived in Release~\texttt{v1.0.0} of the
+repository. (The observation $M_2(k)=1$, the elementary Erd\H{o}s--Rado
+factorial bound $M_r(k)\le k!(r-1)^k$ of
+Proposition~\ref{prop:sunflower-basics}(b), and the set-forcing equivalence of
+Proposition~\ref{prop:abbott-limit}(c) are proved in Section~\ref{sec:sunflowers}
+and are not needed in the Lean development, while
+\texttt{Erdos535BlockProduct.lean} supplies the prime-supply bound via
+Mathlib's Chebyshev estimate instead of the self-contained
+Lemma~\ref{lem:chebyshev}.) Because the upstream Lean proof of
+Theorem~\ref{thm:openai}
+(\texttt{OAI.\allowbreak Combinatorics.\allowbreak Sunflower.\allowbreak erdosRadoSunflower}
+in \texttt{openai/math} at commit \texttt{3344da5}, independently replayed by
+White~\cite{White2026}) sits atop a multi-thousand-module dependency tree,
+\texttt{Erdos535\-ReferenceGate.lean} isolates that single upstream statement
+in \texttt{Erdos535\-OpenAI\-Sunflower\-Statement.lean} as an explicit
+reference gate (\texttt{openai\_\-erdosRado\-Sunflower}) and derives the
+finite-real Theorem~\ref{thm:main} (free of any explicit finiteness assumption
+modulo that single gate). The companion file \texttt{Erdos535OpenAI.lean}
+provides the direct non-gated import bridge for environments that also build
+the upstream \texttt{OAI} library. Table~\ref{tab:lean-map} indexes the Lean
+modules and main declarations.
+
+\begin{table}[ht]
+\centering
+\caption{Correspondence between paper results and Lean~4 declarations in
+\texttt{crabsatellite/erdos-535-equal-gcd-limit}.}
+\label{tab:lean-map}
+\small
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.25\textwidth} >{\raggedright\arraybackslash}p{0.31\textwidth} >{\raggedright\arraybackslash}p{0.38\textwidth} @{}}
+\toprule
+Paper statement & Lean module & Key declarations \\
+\midrule
+Lemma~\ref{lem:finite-upper},\newline Proposition~\ref{prop:upper-bound} &
+\texttt{Erdos535\-Valuation\-Layers.lean} &
+\texttt{finite\_upper\_bound}, \texttt{eventually\_\-sharp\_\-upper\_\-bound}, \texttt{eventually\_\-upper\_\-bound\_\-at\_\-optimalBase} \\
+\addlinespace
+Asymptotic prime-supply analogue of Lemma~\ref{lem:chebyshev},\newline Proposition~\ref{prop:abbott-lower} &
+\texttt{Erdos535\-Block\-Product.lean} &
+\texttt{exists\_gcd\_free\_\-block\_\-product}, \texttt{eventually\_enough\_primes}, \texttt{eventually\_\-normalized\_\-log\_\-card\_gt} \\
+\addlinespace
+Theorem~\ref{thm:extended},\newline conditional Theorem~\ref{thm:main} &
+\texttt{Erdos535Limit.lean} &
+\texttt{tendsto\_\-normalizedGcd\_\-optimalRate}, \texttt{tendsto\_\-normalizedThreshold\_\-optimalRate}, \texttt{tendsto\_\-normalizedGcd\_\-log\_\-optimalBase}, \texttt{tendsto\_\-normalizedThreshold\_\-log\_\-optimalBase} \\
+\addlinespace
+$M_r(1)=r-1$ (Prop.~\ref{prop:sunflower-basics}(a)), Prop.~\ref{prop:sunflower-basics}(c),\newline Prop.~\ref{prop:abbott-limit}(a),\newline finite-base Prop.~\ref{prop:abbott-limit}(b) &
+\texttt{Erdos535Constants.lean} &
+\texttt{uniformMax\_one}, \texttt{card\_le\_\-uniformMax\_\-of\_card\_le}, \texttt{uniformMax\_\-supermultiplicative}, \texttt{sub\_one\_le\_optimalBase}, \texttt{tendsto\_\-uniformRoots\_\-optimalBase} \\
+\addlinespace
+Theorem~\ref{thm:openai} statement &
+\texttt{Erdos535\-OpenAI\-Sunflower\-Statement.lean} &
+\texttt{OpenAIFixedPetal\-SunflowerStatement} \\
+\addlinespace
+Reference-gated Theorem~\ref{thm:main},\newline Corollary~\ref{cor:finite-base} &
+\texttt{Erdos535\-ReferenceGate.lean} &
+\texttt{optimalRate\_ne\_top\_refGated}, \texttt{erdos535\_limit\_refGated}, \texttt{erdos535\_equation\_eight\_refGated}, \texttt{sub\_one\_le\_optimalBase\_refGated}, \texttt{tendsto\_\-uniformRoots\_\-optimalBase\_refGated} \\
+\addlinespace
+Direct upstream import bridge &
+\texttt{Erdos535OpenAI.lean} &
+\texttt{erdos535\_limit}, \texttt{erdos535\_equation\_eight} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{AI assistance}
+
+During the preparation of this work, the author used an author-developed local
+implementation of the Proof Engine framework for AI-assisted mathematical
+research. The implementation operates through replaceable AI-agent and harness
+components; the initial argument verification and Lean formalization used
+OpenAI Codex, and the self-contained exposition, review checks, and manuscript
+editing used Google Antigravity. The proof-development framework is described in
+\emph{Proof Engine Infrastructure}~\cite{LiProofEngine2026}, and the
+project-level research method is described in
+\emph{Proof Engine 2.0}~\cite{LiProofEngineTwo2026}. The author reviewed and
+edited the resulting material and assumes full responsibility for the
+definitions, statements, proofs, citations, code, and exposition.
+
+\bibliographystyle{amsplain}
+\bibliography{references}
+
+\end{document}

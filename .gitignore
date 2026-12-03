@@ -9,3 +9,10 @@ __pycache__/
 /erdos535-refgated-receipt.json*
 /erdos535-lean-cache-*.zip
 /release-manifest-*.json
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.toc
+*.synctex.gz

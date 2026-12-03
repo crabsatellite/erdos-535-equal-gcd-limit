@@ -1,0 +1,13 @@
+name = "erdos535limit"
+version = "0.1.0"
+defaultTargets = ["Erdos535OpenAI"]
+
+[[require]]
+name = "OAI"
+git = "https://github.com/openai/math.git"
+rev = "3344da59991ed94f9ba711217b29c1d760badfa6"
+subDir = "lean"
+
+[[lean_lib]]
+name = "Erdos535OpenAI"
+roots = ["Erdos535OpenAI", "Erdos535Limit", "Erdos535BlockProduct", "Erdos535ValuationLayers"]

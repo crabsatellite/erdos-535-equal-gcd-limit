@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "receipt_id": "erdos535-exact-extended-limit",
+  "trust_mode": "kernel-only",
+  "attestation_class": "current-only",
+  "receipt_path": "erdos535-kernel-receipt.json",
+  "input_globs": [
+    "Erdos535BlockProduct.lean",
+    "Erdos535ValuationLayers.lean",
+    "Erdos535Limit.lean",
+    "erdos535-kernel-check.py"
+  ],
+  "bind_git_head": true,
+  "kernel_contract": {
+    "trust_zero": true,
+    "endpoint_declarations": [
+      "Erdos535Limit.extremalGcd_attained",
+      "Erdos535Limit.tendsto_normalizedGcd_optimalRate",
+      "Erdos535Limit.optimalBase_eq_exp_optimalRate",
+      "Erdos535Limit.optimalRate_ne_top_of_fixedPetalBound",
+      "Erdos535Limit.tendsto_normalizedGcd_log_optimalBase",
+      "Erdos535Limit.tendsto_normalizedThreshold_optimalRate",
+      "Erdos535Limit.tendsto_normalizedThreshold_log_optimalBase"
+    ],
+    "allowed_axioms": ["propext", "Classical.choice", "Quot.sound"]
+  },
+  "command": {
+    "argv": ["python", "-B", "erdos535-kernel-check.py"],
+    "cwd": ".",
+    "required_output_tokens": [
+      "audited=Erdos535Limit.extremalGcd_attained",
+      "audited=Erdos535Limit.tendsto_normalizedGcd_optimalRate",
+      "audited=Erdos535Limit.optimalBase_eq_exp_optimalRate",
+      "audited=Erdos535Limit.optimalRate_ne_top_of_fixedPetalBound",
+      "audited=Erdos535Limit.tendsto_normalizedGcd_log_optimalBase",
+      "audited=Erdos535Limit.tendsto_normalizedThreshold_optimalRate",
+      "audited=Erdos535Limit.tendsto_normalizedThreshold_log_optimalBase",
+      "erdos535_fresh_kernel_replay=passed"
+    ],
+    "forbidden_output_tokens": ["uses 'sorry'", "leanchecker found a problem", "error:"]
+  }
+}

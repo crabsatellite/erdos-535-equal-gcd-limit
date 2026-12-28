@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "Please cite the paper using the reference below."
 title: "The Limiting Growth of Sets Avoiding Equal Pairwise Greatest Common Divisors"
-version: "1.0.0"
+version: "1.1.0"
 url: https://github.com/crabsatellite/erdos-535-equal-gcd-limit
 authors:
   - family-names: Li

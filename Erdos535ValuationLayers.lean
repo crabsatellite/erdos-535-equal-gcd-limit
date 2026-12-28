@@ -1,4 +1,5 @@
 import Mathlib.Data.Nat.Factorization.Basic
+import Mathlib.NumberTheory.PrimeCounting
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
@@ -310,26 +311,42 @@ private theorem card_le_sum_uniformMax {r k : ℕ} {F : Finset (Finset (Σ _ : �
   rintro ⟨G, hG, hr, hK⟩
   exact hfree ⟨G, hG.trans (filter_subset _ _), hr, hK⟩
 
+/-- The valuation record is indexed only by primes at most the cutoff. -/
+def primeVector (y B n : ℕ) (p : ↥(Nat.primesLE y)) : Fin (B + 1) :=
+  ⟨min (n.factorization p.val) B, Nat.lt_succ_of_le (min_le_right _ _)⟩
+
+/-- The omitted coordinates are zero, so equality of prime records gives
+equality of the full records used by the rough-layer lemmas. -/
+theorem primeVector_eq_smallVector {y B a b : ℕ}
+    (h : primeVector y B a = primeVector y B b) :
+    smallVector y B a = smallVector y B b := by
+  funext p
+  by_cases hp : (p.val + 1).Prime
+  · exact congrFun h ⟨p.val + 1, Nat.mem_primesLE.mpr ⟨p.isLt, hp⟩⟩
+  · apply Fin.ext
+    change min (a.factorization (p.val + 1)) B = min (b.factorization (p.val + 1)) B
+    rw [Nat.factorization_eq_zero_of_not_prime a hp, Nat.factorization_eq_zero_of_not_prime b hp]
+
 /-- An exact finite upper bound using the sum of the extremal cardinalities of all ranks
 from zero through `k`. The only upper size assumptions are explicit natural powers. -/
 theorem finite_upper_bound {A : Finset ℕ} {r N y B k : ℕ}
     (hA : ∀ n ∈ A, 1 ≤ n ∧ n ≤ N)
     (hB : N < 2 ^ (B + 1)) (hk : N < (y + 1) ^ (k + 1))
     (hfree : NoEqualPairwiseGcd r A) :
-    (A.card : ℕ∞) ≤ (↑(B + 1) : ℕ∞) ^ y * ∑ j ∈ range (k + 1), uniformMax r j := by
+    (A.card : ℕ∞) ≤ (↑(B + 1) : ℕ∞) ^ (Nat.primeCounting y) * ∑ j ∈ range (k + 1), uniformMax r j := by
   classical
-  rw [card_eq_sum_card_fiberwise (f := smallVector y B) (t := univ)
+  rw [card_eq_sum_card_fiberwise (f := primeVector y B) (t := univ)
     (fun _ _ => mem_univ _), Nat.cast_sum]
   calc
-    _ ≤ ∑ _ : Fin y → Fin (B + 1), ∑ j ∈ range (k + 1), uniformMax r j := by
+    _ ≤ ∑ _ : ↥(Nat.primesLE y) → Fin (B + 1), ∑ j ∈ range (k + 1), uniformMax r j := by
       apply sum_le_sum
       intro v _
-      let T := A.filter fun n => smallVector y B n = v
+      let T := A.filter fun n => primeVector y B n = v
       have hTA : T ⊆ A := filter_subset _ _
       have hTiny : ∀ n ∈ T, n ≠ 0 ∧ n < 2 ^ (B + 1) := fun n h =>
         ⟨Nat.ne_of_gt ((hA n (hTA h)).1), ((hA n (hTA h)).2).trans_lt hB⟩
       have hsmall : ∀ a ∈ T, ∀ b ∈ T, smallVector y B a = smallVector y B b :=
-        fun _ ha _ hb => (mem_filter.mp ha).2.trans (mem_filter.mp hb).2.symm
+        fun _ ha _ hb => primeVector_eq_smallVector ((mem_filter.mp ha).2.trans (mem_filter.mp hb).2.symm)
       have hTfree : NoEqualPairwiseGcd r T := by
         rintro ⟨G, hG, hr, hK⟩
         exact hfree ⟨G, hG.trans hTA, hr, hK⟩
@@ -342,7 +359,22 @@ theorem finite_upper_bound {A : Finset ℕ} {r N y B k : ℕ}
       have hn' := (Nat.pow_le_pow_right (Nat.succ_pos y) hgt).trans
         (pow_card_roughLayers_le y (hTiny n hn).1)
       exact hk.not_ge (hn'.trans (hA n (hTA hn)).2)
-    _ = _ := by simp [nsmul_eq_mul]
+    _ = _ := by simp [nsmul_eq_mul, Nat.primesLE_card_eq_primeCounting]
+
+/-- Discard the prime count only at the asymptotic step. -/
+theorem finite_upper_bound_relaxed {A : Finset ℕ} {r N y B k : ℕ}
+    (hA : ∀ n ∈ A, 1 ≤ n ∧ n ≤ N)
+    (hB : N < 2 ^ (B + 1)) (hk : N < (y + 1) ^ (k + 1))
+    (hfree : NoEqualPairwiseGcd r A) :
+    (A.card : ℕ∞) ≤ (↑(B + 1) : ℕ∞) ^ y * ∑ j ∈ range (k + 1), uniformMax r j := by
+  have hπ : Nat.primeCounting y ≤ y := by
+    rw [← Nat.primesLE_card_eq_primeCounting]
+    have hsub : Nat.primesLE y ⊆ Icc 1 y := by
+      intro p hp
+      exact mem_Icc.mpr ⟨(Nat.prime_of_mem_primesLE hp).pos, Nat.le_of_mem_primesLE hp⟩
+    simpa using card_le_card hsub
+  apply (finite_upper_bound hA hB hk hfree).trans
+  exact mul_le_mul_left (pow_le_pow_right₀ (by simp : (1 : ℕ∞) ≤ ↑(B + 1)) hπ) _
 
 /-- The proposed prime cutoff, rounded down for use with the natural prime labels. -/
 noncomputable def cutoff (N : ℕ) : ℕ :=
@@ -362,7 +394,7 @@ private theorem log_card_le_of_uniform_le_pow {A : Finset ℕ} {r N y B k : ℕ}
     (hMfinite : ∀ j, uniformMax r j < ⊤)
     (hMpow : ∀ j, ((uniformMax r j).toNat : ℝ) ≤ b ^ j) :
     Real.log A.card ≤ (y : ℝ) * Real.log (B + 1) + Real.log (k + 1) + k * Real.log b := by
-  have hAR := finite_upper_bound hA hB hk hfree
+  have hAR := finite_upper_bound_relaxed hA hB hk hfree
   have hCast (j : ℕ) : (↑(uniformMax r j).toNat : ℕ∞) = uniformMax r j :=
     ENat.natCast_toNat_eq_self.mpr (hMfinite j).ne_top
   have hSumCast : (∑ j ∈ range (k + 1), (↑(uniformMax r j).toNat : ℕ∞)) =
@@ -595,6 +627,7 @@ theorem eventually_upper_bound_at_optimalBase {r : ℕ} {ε : ℝ}
 #print axioms exists_finite_uniform_family_card
 #print axioms uniformMax_attained_finite
 #print axioms finite_upper_bound
+#print axioms finite_upper_bound_relaxed
 #print axioms normalized_log_card_le
 #print axioms eventually_sharp_upper_bound
 #print axioms eventually_upper_bound_at_optimalBase

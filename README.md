@@ -20,22 +20,13 @@ with $r - 1 \le b_r < \infty$. Abbott (1966) proved the matching lower limit via
 - **Unconditional reduction (`Theorem 1.2`):** For every integer $r \ge 2$, the normalized ratios converge in $[0,\infty]$ to $\sup_{k \ge 1} (\log M_r(k))/k$ without assuming any upper bound on $b_r$.
 - **Self-contained exposition:** The manuscript proves all combinatorial and elementary prime-counting prerequisites directly in place, including the Erdős–Rado bound $M_r(k) \le k!(r-1)^k$, private-element padding, the equal-cardinality intersection dichotomy, Abbott's supermultiplicativity $M_r(k+h) \ge M_r(k)M_r(h)$, Fekete's root limit $\lim_{k\to\infty} M_r(k)^{1/k} = b_r$, and an elementary proof of $p_s \le 8s\log_2(4s)$ for the $s$-th prime.
 
-## Lean 4 Formalization and Verification Scope
+## What the proofs check
 
-The Lean 4 formalization is pinned to **Lean `v4.34.1`** and **Mathlib `d13f23b723b8a846827a245b89c10fc7d3f11612`** (matching `openai/math` commit `3344da59991ed94f9ba711217b29c1d760badfa6`). It separates kernel-checked local proofs from one explicitly isolated reference gate:
+For an integer $n$, record the exponents of the primes at most $y$. The [finite bound](Erdos535ValuationLayers.lean) counts these records with exponent $\pi(y)$, the number of primes at most $y$. The lemma `primeVector_eq_smallVector` shows why deleting all the nonprime coordinates preserves the information used by the proof. The theorem `finite_upper_bound` uses this fact, and `finite_upper_bound_relaxed` then applies $\pi(y)\le y$ for the asymptotic estimate.
 
-| Layer | Module | Axioms | Formalized content |
-| --- | --- | --- | --- |
-| **Kernel-only core** | [Erdos535ValuationLayers.lean](Erdos535ValuationLayers.lean)<br>[Erdos535BlockProduct.lean](Erdos535BlockProduct.lean)<br>[Erdos535Limit.lean](Erdos535Limit.lean)<br>[Erdos535Constants.lean](Erdos535Constants.lean) | `[propext, Classical.choice, Quot.sound]` | Valuation-layer upper bound, Abbott prime-block lower bound, unconditional extended-real limit ($r \ge 2$), conditional real limit given finite optimal rate, $M_r(1)=r-1$, $r-1 \le b_r$, private-element padding, supermultiplicativity $M_r(k+h) \ge M_r(k)M_r(h)$, and Fekete root limit $M_r(k)^{1/k} \to b_r$. |
-| **Pure specification** | [Erdos535OpenAISunflowerStatement.lean](Erdos535OpenAISunflowerStatement.lean) | Zero axioms (`Prop` definition) | Source-locked statement `OpenAIFixedPetalSunflowerStatement` matching `OAI.Combinatorics.Sunflower.erdosRadoSunflower` (`FixedBase.lean#L41-L48`). |
-| **Reference-gated endpoints** | [Erdos535ReferenceGate.lean](Erdos535ReferenceGate.lean) | Standard axioms + 1 isolated gate (`openai_erdosRadoSunflower`) | Derives `erdos535_limit_refGated`, `erdos535_equation_eight_refGated`, `sub_one_le_optimalBase_refGated`, and `tendsto_uniformRoots_optimalBase_refGated` for all $r \ge 3$ from the audited external gate `RG-OPENAI-2026-SUNFLOWER-THEOREM-1-1`. |
-| **Direct upstream bridge** | [Erdos535OpenAI.lean](Erdos535OpenAI.lean) | Direct `OAI` import (not built by default) | Imports `OAI.Combinatorics.Sunflower.FixedBase` directly for environments that compile the full upstream `openai/math` tree (`erdos535_limit`, `erdos535_equation_eight`). |
+The [limit proof](Erdos535Limit.lean) gives both the normalized maximum and the forcing threshold in the extended nonnegative reals. The [prime block construction](Erdos535BlockProduct.lean) and the [root limit](Erdos535Constants.lean) use only the standard axioms of Lean.
 
-### Source lock for the external reference gate
-
-- **Upstream theorem:** OpenAI, *An exponential bound for sunflowers* (24 November 2026), Theorem 1.1; Lean source [`FixedBase.lean#L41-L48`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/Sunflower/FixedBase.lean#L41-L48) at `openai/math` commit `3344da59991ed94f9ba711217b29c1d760badfa6`.
-- **Independent full replay:** [`pw/erdosproblemaday-verification` (`20/openai-sunflower-replayed`)](https://github.com/pw/erdosproblemaday-verification/tree/main/20/openai-sunflower-replayed) built and checked all 7,315 modules with `leanchecker --fresh` under Lean `v4.34.1` and Mathlib `d13f23b7` using standard axioms only.
-- **Gate manifest:** [erdos535-reference-gates.json](erdos535-reference-gates.json) and [erdos535-reference-gate-evidence.json](erdos535-reference-gate-evidence.json).
+The step from the extended limit to a finite real constant uses the exponential sunflower theorem. In the default build [one explicit axiom](Erdos535ReferenceGate.lean) supplies that result. Its [precise statement](Erdos535OpenAISunflowerStatement.lean) is matched to the [upstream theorem](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/Sunflower/FixedBase.lean#L41-L48). The optional [direct import](Erdos535OpenAI.lean) requires the upstream library. The code does not give a numerical value for $b_r$.
 
 ## Building and Checking Locally
 
@@ -47,17 +38,9 @@ lake exe cache get
 lake build
 ```
 
-The default target `Erdos535` in [lakefile.toml](lakefile.toml) (dependencies pinned in [lake-manifest.json](lake-manifest.json)) compiles all six core and reference-gated modules with `--trust=0`.
+The default target `Erdos535` in [lakefile.toml](lakefile.toml) (dependencies pinned in [lake-manifest.json](lake-manifest.json)) compiles all six modules listed in the configuration with `--trust=0`.
 
-### Restoring precompiled `.olean` cache from Release `v1.0.0`
-
-[GitHub Release v1.0.0](https://github.com/crabsatellite/erdos-535-equal-gcd-limit/releases/tag/v1.0.0) attaches `erdos535-lean-cache-v1.0.0.zip` and `release-manifest-v1.0.0.json`, containing precompiled `.olean`, `.olean.server`, `.olean.private`, and `.ilean` files for all six modules along with the pinned manifests and verification metadata:
-
-```powershell
-lake exe cache get
-Expand-Archive -Path erdos535-lean-cache-v1.0.0.zip -DestinationPath . -Force
-lake build
-```
+Use the sources at the same commit as the paper. Precompiled files in a release are specific to the source revision recorded in its manifest.
 
 ### Fresh kernel check
 
